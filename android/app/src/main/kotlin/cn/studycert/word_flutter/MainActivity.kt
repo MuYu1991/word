@@ -1,0 +1,35 @@
+package cn.studycert.word_flutter
+
+import android.graphics.Color
+import android.os.Bundle
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity() {
+    @Volatile
+    private var keepSplash = true
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()
+        splash.setKeepOnScreenCondition { keepSplash }
+        splash.setOnExitAnimationListener { provider ->
+            provider.remove()
+        }
+        super.onCreate(savedInstanceState)
+
+        // 内容延伸到状态栏 / 导航栏下方（沉浸）
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = true
+        }
+    }
+
+    override fun onFlutterUiDisplayed() {
+        keepSplash = false
+        super.onFlutterUiDisplayed()
+    }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- 与 start.png 主背景一致（白底），不要用橙色，否则会像「logo 挂在色块上」 -->
+    <color name="splash_background">#FFFFFF</color>
+</resources>
