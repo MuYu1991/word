@@ -14,7 +14,18 @@
     scripts:
       - name: Get packages
         script: flutter pub get
+      - name: Bump deployment target
+        script: |
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 13.0/IPHONEOS_DEPLOYMENT_TARGET = 15.0/g" ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' "s/^# platform :ios, .*/platform :ios, '15.0'/" ios/Podfile
+          sed -i '' "s/^platform :ios, .*/platform :ios, '15.0'/" ios/Podfile
+          echo "--- pbxproj ---"
+          grep -o "IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*" ios/Runner.xcodeproj/project.pbxproj | sort -u
+          echo "--- Podfile ---"
+          grep -n "platform :ios" ios/Podfile
+      - name: Install pods
+        script: cd ios && pod install && cd ..
       - name: Build iOS unsigned
         script: flutter build ios --release --no-codesign
     artifacts:
-      - build/ios/ipa/*.app
+      - build/ios/iphoneos/*.app
