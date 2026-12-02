@@ -77,7 +77,6 @@ flutter:
     - assets/img/
     - assets/icons/
     - assets/tabs/
-    - assets/splash/
 
 # 桌面图标 = assets/logo.png
 # 运行：dart run flutter_launcher_icons
@@ -93,6 +92,6 @@ flutter_launcher_icons:
 # 启动页说明：
 # - logo.png → 仅桌面图标（flutter_launcher_icons）
 # - assets/start/ → Flutter 首屏分层素材（top/center/text/right/bottom）
-# - Android 12+ 系统 Splash 强制「纯色 + 居中圆形图标」；
-#   已在 values-v31 用透明图标 + 白底，并立刻切到 Flutter 启动页。
+# - iOS LaunchScreen / Android launch_background → 纯白占位，勿再塞旧 splash 图
+# - Android 12+ 已在 values-v31 用透明图标 + 白底
 # 不要再跑 flutter_native_splash，会把 Android 12 配置改回居中 logo。

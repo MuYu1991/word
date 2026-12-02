@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 系统闪屏白底占位；Flutter 首帧用 assets/start/ 分层图 -->
+<!-- 系统闪屏仅白底；Flutter 首帧用 assets/start/ 分层图 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <bitmap
-            android:gravity="fill"
-            android:src="@drawable/background" />
-    </item>
+    <item android:drawable="@android:color/white" />
 </layer-list>

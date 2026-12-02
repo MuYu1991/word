@@ -15,11 +15,19 @@ class AppTabBar extends StatelessWidget {
   final int index;
   final ValueChanged<int> onChanged;
 
-  /// 内容区需预留的底部空隙（条高度 + 外边距，不含系统 safe area）
+  /// 内容区需预留的底部空隙（条高度 + 底边距）
   static const double barHeight = 62;
   static const double outerGap = 12;
+
+  /// 有 Home Indicator 时贴底更近，避免 iOS 悬空过高
+  static double bottomPadOf(BuildContext context) {
+    final safe = MediaQuery.viewPaddingOf(context).bottom;
+    if (safe <= 0) return outerGap;
+    return (safe * 0.18 + 5).clamp(6.0, 10.0);
+  }
+
   static double clearanceOf(BuildContext context) =>
-      barHeight + outerGap * 2 + MediaQuery.viewPaddingOf(context).bottom;
+      barHeight + bottomPadOf(context) + 10;
 
   static const _tabs = [
     (
@@ -45,11 +53,11 @@ class AppTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = AppColors.isDark(context);
-    final bottom = MediaQuery.viewPaddingOf(context).bottom;
+    final bottom = bottomPadOf(context);
     const radius = 28.0;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(18, 0, 18, outerGap + bottom),
+      padding: EdgeInsets.fromLTRB(18, 0, 18, bottom),
       child: DecoratedBox(
         // 阴影放在裁剪外层，否则会被 ClipRRect 吃掉
         decoration: BoxDecoration(

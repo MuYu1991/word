@@ -1,0 +1,2777 @@
+[
+  {
+    "letter": "A",
+    "words": [
+      {
+        "word": "about",
+        "phonetic": "/əˈbaʊt/",
+        "pos": "adv. / prep. / adj.",
+        "meaning": "关于；大约；到处；四处；在附近的。"
+      },
+      {
+        "word": "absence",
+        "phonetic": "/ˈæbsəns/",
+        "pos": "n.",
+        "meaning": "缺席；缺乏；不在。"
+      },
+      {
+        "word": "absolutely",
+        "phonetic": "/ˌæbsəˈluːtli/",
+        "pos": "adv.",
+        "meaning": "绝对地；完全地；当然。"
+      },
+      {
+        "word": "academy",
+        "phonetic": "/əˈkædəmi/",
+        "pos": "n.",
+        "meaning": "学院；研究院；专科院校。"
+      },
+      {
+        "word": "accelerate",
+        "phonetic": "/əkˈseləreɪt/",
+        "pos": "v.",
+        "meaning": "加速；促进；加快。"
+      },
+      {
+        "word": "acceptable",
+        "phonetic": "/əkˈseptəbl/",
+        "pos": "adj.",
+        "meaning": "可接受的；合意的；尚可的。"
+      },
+      {
+        "word": "account",
+        "phonetic": "/əˈkaʊnt/",
+        "pos": "n. / v.",
+        "meaning": "账户；描述；解释；认为。"
+      },
+      {
+        "word": "addition",
+        "phonetic": "/əˈdɪʃn/",
+        "pos": "n.",
+        "meaning": "加；增加；加法；增加物。"
+      },
+      {
+        "word": "additional",
+        "phonetic": "/əˈdɪʃənl/",
+        "pos": "adj.",
+        "meaning": "附加的；额外的。"
+      },
+      {
+        "word": "admire",
+        "phonetic": "/ədˈmaɪə/",
+        "pos": "v",
+        "meaning": "v.感到惊讶；惊奇地看；惊奇。| v.惊奇和喜悦地看待。"
+      },
+      {
+        "word": "advent",
+        "phonetic": "/ˈædvent/",
+        "pos": "n.",
+        "meaning": "到来；出现；来临。"
+      },
+      {
+        "word": "advertisement",
+        "phonetic": "/ədˈvɜːtɪsmənt/",
+        "pos": "n.",
+        "meaning": "广告；公告；宣传。"
+      },
+      {
+        "word": "aeroplane",
+        "phonetic": "/ˈeərəpleɪn/",
+        "pos": "n.",
+        "meaning": "飞机"
+      },
+      {
+        "word": "aesthetic",
+        "phonetic": "/iːsˈθetɪk/",
+        "pos": "adj. / n.",
+        "meaning": "审美的；美学的；美感。"
+      },
+      {
+        "word": "agenda",
+        "phonetic": "/əˈdʒendə/",
+        "pos": "n.",
+        "meaning": "议程；日程；待办事项。"
+      },
+      {
+        "word": "aggravate",
+        "phonetic": "/ˈæɡrəveɪt/",
+        "pos": "v.",
+        "meaning": "加重；使恶化；激怒。"
+      },
+      {
+        "word": "aggressive",
+        "phonetic": "/əˈɡresɪv/",
+        "pos": "adj.",
+        "meaning": "侵略性的；好斗的；有进取心的。"
+      },
+      {
+        "word": "ago",
+        "phonetic": "/əˈɡəʊ/",
+        "pos": "adv.",
+        "meaning": "以前；以往。"
+      },
+      {
+        "word": "agreement",
+        "phonetic": "/əˈɡɹiːmənt/",
+        "pos": "n",
+        "meaning": "n.实体之间遵循特定行为过程的理解。| n.多个政党持有相同观点或意见的状态；不相互矛盾的状态。"
+      },
+      {
+        "word": "alert",
+        "phonetic": "/əˈlɜːt/",
+        "pos": "adj. / n. / v.",
+        "meaning": "警觉的；警惕的；警报；使警觉。"
+      },
+      {
+        "word": "alleviate",
+        "phonetic": "/əˈliːvieɪt/",
+        "pos": "v.",
+        "meaning": "减轻；缓解；缓和。"
+      },
+      {
+        "word": "although",
+        "phonetic": "/ɔːlˈðəʊ/",
+        "pos": "conj.",
+        "meaning": "虽然；尽管；即使。"
+      },
+      {
+        "word": "aluminium",
+        "phonetic": "/ˌæljəˈmɪniəm/",
+        "pos": "n.",
+        "meaning": "铝。"
+      },
+      {
+        "word": "analytic",
+        "phonetic": "/ˌænəˈlɪtɪk/",
+        "pos": "adj.",
+        "meaning": "分析的；解析的。"
+      },
+      {
+        "word": "anyhow",
+        "phonetic": "/ˈenihaʊ/",
+        "pos": "adv.",
+        "meaning": "无论如何；不管怎样；总之。"
+      },
+      {
+        "word": "appeal",
+        "phonetic": "/əˈpiːl/",
+        "pos": "n. / v.",
+        "meaning": "呼吁；上诉；吸引力；求助。"
+      },
+      {
+        "word": "appetite",
+        "phonetic": "/ˈæpɪtaɪt/",
+        "pos": "n.",
+        "meaning": "食欲；胃口；欲望。"
+      },
+      {
+        "word": "arrive",
+        "phonetic": "/əˈraɪv/",
+        "pos": "v.",
+        "meaning": "到达；抵达；到来。"
+      },
+      {
+        "word": "as",
+        "phonetic": "/æz/",
+        "pos": "adv. / conj. / prep.",
+        "meaning": "像；如同；作为；因为。"
+      },
+      {
+        "word": "authentic",
+        "phonetic": "/ɔːˈθentɪk/",
+        "pos": "adj.",
+        "meaning": "真正的；真实的；可信的。"
+      },
+      {
+        "word": "avoid",
+        "phonetic": "/əˈvɔɪd/",
+        "pos": "v.",
+        "meaning": "避免；回避；躲开。"
+      },
+      {
+        "word": "ax",
+        "phonetic": "/æks/",
+        "pos": "n. / v.",
+        "meaning": "斧头；用斧砍。"
+      }
+    ]
+  },
+  {
+    "letter": "B",
+    "words": [
+      {
+        "word": "ball",
+        "phonetic": "/bɔːl/",
+        "pos": "n",
+        "meaning": "n.实心或空心球体，或大致球形的物体。|n.圆形或椭圆形物体。| v.形成或卷成一个球。"
+      },
+      {
+        "word": "bandage",
+        "phonetic": "/ˈbændɪdʒ/",
+        "pos": "n. / v.",
+        "meaning": "绷带；用绷带包扎。"
+      },
+      {
+        "word": "bang",
+        "phonetic": "/bæŋ/",
+        "pos": "n. / v.",
+        "meaning": "砰的一声；猛击；砰地关上。"
+      },
+      {
+        "word": "barely",
+        "phonetic": "/ˈbeəli/",
+        "pos": "adv.",
+        "meaning": "仅仅；几乎不；勉强。"
+      },
+      {
+        "word": "bark",
+        "phonetic": "/bɑːk/",
+        "pos": "n. / v.",
+        "meaning": "吠声；树皮；狗吠；咆哮。"
+      },
+      {
+        "word": "barrier",
+        "phonetic": "/ˈbæriə/",
+        "pos": "n.",
+        "meaning": "障碍；屏障；障碍物。"
+      },
+      {
+        "word": "base",
+        "phonetic": "/beɪs/",
+        "pos": "n. / adj.. / v.",
+        "meaning": "基础；底部；基地；以…为基础。"
+      },
+      {
+        "word": "basket",
+        "phonetic": "/ˈbɑːskɪt/",
+        "pos": "n.",
+        "meaning": "篮子；筐；篓。"
+      },
+      {
+        "word": "bath",
+        "phonetic": "/bɑːθ/",
+        "pos": "n. / v.",
+        "meaning": "洗澡；浴缸；浴室。"
+      },
+      {
+        "word": "bearing",
+        "phonetic": "/ˈbeərɪŋ/",
+        "pos": "n.",
+        "meaning": "举止；方位；轴承；关系。"
+      },
+      {
+        "word": "bee",
+        "phonetic": "/biː/",
+        "pos": "n.",
+        "meaning": "蜜蜂。"
+      },
+      {
+        "word": "begin",
+        "phonetic": "/bɪˈɡɪn/",
+        "pos": "v.",
+        "meaning": "开始；着手；创始。"
+      },
+      {
+        "word": "below",
+        "phonetic": "/bɪˈləʊ/",
+        "pos": "adv. / prep.",
+        "meaning": "在下面；向下；低于。"
+      },
+      {
+        "word": "besides",
+        "phonetic": "/bɪˈsaɪdz/",
+        "pos": "adv. / prep.",
+        "meaning": "除…之外（还）；此外；而且。"
+      },
+      {
+        "word": "better",
+        "phonetic": "/ˈbetə/",
+        "pos": "adj. / adv. / v.",
+        "meaning": "更好的；更好地；改善。"
+      },
+      {
+        "word": "bill",
+        "phonetic": "/bɪl/",
+        "pos": "n. / v.",
+        "meaning": "账单；议案；鸟嘴；给…开账单。"
+      },
+      {
+        "word": "bitterly",
+        "phonetic": "/ˈbɪtəli/",
+        "pos": "adv.",
+        "meaning": "苦涩地；悲痛地；激烈地。"
+      },
+      {
+        "word": "body",
+        "phonetic": "/ˈbɒdi/",
+        "pos": "n.",
+        "meaning": "身体；主体；尸体。"
+      },
+      {
+        "word": "booth",
+        "phonetic": "/buːð/",
+        "pos": "n.",
+        "meaning": "亭子；货摊；电话亭。"
+      },
+      {
+        "word": "borrow",
+        "phonetic": "/ˈbɒrəʊ/",
+        "pos": "v.",
+        "meaning": "借；借用；借入。"
+      },
+      {
+        "word": "bottle",
+        "phonetic": "/ˈbɒtl/",
+        "pos": "n. / v.",
+        "meaning": "瓶子；装瓶；抑制。"
+      },
+      {
+        "word": "brace",
+        "phonetic": "/breɪs/",
+        "pos": "n. / v.",
+        "meaning": "支架；支撑；大括号；使绷紧。"
+      },
+      {
+        "word": "bridge",
+        "phonetic": "/brɪdʒ/",
+        "pos": "n. / v.",
+        "meaning": "桥；桥梁；架桥；渡过。"
+      },
+      {
+        "word": "broken",
+        "phonetic": "/ˈbrəʊkən/",
+        "pos": "adj.",
+        "meaning": "破碎的；坏掉的；不连续的。"
+      },
+      {
+        "word": "bronze",
+        "phonetic": "/brɒnz/",
+        "pos": "n. / adj..",
+        "meaning": "青铜；青铜色；青铜制的。"
+      },
+      {
+        "word": "buget",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "预算"
+      },
+      {
+        "word": "building",
+        "phonetic": "/ˈbɪldɪŋ/",
+        "pos": "n.",
+        "meaning": "建筑物；建筑；建造。"
+      },
+      {
+        "word": "burden",
+        "phonetic": "/ˈbɜːdn/",
+        "pos": "n. / v.",
+        "meaning": "负担；重担；使负担。"
+      },
+      {
+        "word": "burial",
+        "phonetic": "/ˈberiəl/",
+        "pos": "n.",
+        "meaning": "埋葬；葬礼。"
+      },
+      {
+        "word": "button",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "按钮"
+      },
+      {
+        "word": "buzz",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "嗡嗡声"
+      }
+    ]
+  },
+  {
+    "letter": "C",
+    "words": [
+      {
+        "word": "capital",
+        "phonetic": "/ˈkæpɪtl/",
+        "pos": "n. / adj..",
+        "meaning": "首都；资本；大写字母；主要的。"
+      },
+      {
+        "word": "captive",
+        "phonetic": "/ˈkæptɪv/",
+        "pos": "n. / adj..",
+        "meaning": "俘虏；囚徒；被俘虏的。"
+      },
+      {
+        "word": "career",
+        "phonetic": "/kəˈrɪə/",
+        "pos": "n. / v.",
+        "meaning": "职业；事业；生涯；全速前进。"
+      },
+      {
+        "word": "cattle",
+        "phonetic": "/ˈkætl/",
+        "pos": "n.",
+        "meaning": "牛；家畜。"
+      },
+      {
+        "word": "census",
+        "phonetic": "/ˈsensəs/",
+        "pos": "n.",
+        "meaning": "人口普查；统计。"
+      },
+      {
+        "word": "century",
+        "phonetic": "/ˈsentʃəri/",
+        "pos": "n.",
+        "meaning": "世纪；百年。"
+      },
+      {
+        "word": "cherish",
+        "phonetic": "/ˈtʃerɪʃ/",
+        "pos": "v.",
+        "meaning": "珍爱；爱护；怀有。"
+      },
+      {
+        "word": "childhood",
+        "phonetic": "/ˈtʃaɪldhʊd/",
+        "pos": "n.",
+        "meaning": "童年；儿童时代。"
+      },
+      {
+        "word": "church",
+        "phonetic": "/tʃɜːtʃ/",
+        "pos": "n.",
+        "meaning": "教堂；教会；礼拜。"
+      },
+      {
+        "word": "city",
+        "phonetic": "/ˈsɪti/",
+        "pos": "n.",
+        "meaning": "城市；都市。"
+      },
+      {
+        "word": "claim",
+        "phonetic": "/kleɪm/",
+        "pos": "n",
+        "meaning": "n.对某物的所有权要求。| n.那东西声称。|v.要求拥有。"
+      },
+      {
+        "word": "clasp",
+        "phonetic": "/klɑːsp/",
+        "pos": "n. / v.",
+        "meaning": "扣子；扣紧；紧握；拥抱。"
+      },
+      {
+        "word": "clockwise",
+        "phonetic": "/ˈklɒkwaɪz/",
+        "pos": "adj. / adv.",
+        "meaning": "顺时针方向的；顺时针地。"
+      },
+      {
+        "word": "clothes",
+        "phonetic": "/kləʊðz/",
+        "pos": "n.",
+        "meaning": "衣服；服装。"
+      },
+      {
+        "word": "college",
+        "phonetic": "/ˈkɒlɪdʒ/",
+        "pos": "n.",
+        "meaning": "学院；大学；专科学校。"
+      },
+      {
+        "word": "color",
+        "phonetic": "/ˈkʌlə/",
+        "pos": "n. / v.",
+        "meaning": "颜色；色彩；给…着色。"
+      },
+      {
+        "word": "comment",
+        "phonetic": "/ˈkɒment/",
+        "pos": "n. / v.",
+        "meaning": "评论；意见；注释。"
+      },
+      {
+        "word": "commit",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "提交"
+      },
+      {
+        "word": "commitment",
+        "phonetic": "/kəˈmɪtmənt/",
+        "pos": "n.",
+        "meaning": "承诺；献身；承担的义务。"
+      },
+      {
+        "word": "compass",
+        "phonetic": "/ˈkʌmpəs/",
+        "pos": "n.",
+        "meaning": "指南针；罗盘；圆规。"
+      },
+      {
+        "word": "compel",
+        "phonetic": "/kəmˈpel/",
+        "pos": "v.",
+        "meaning": "强迫；迫使；使不得不。"
+      },
+      {
+        "word": "competition",
+        "phonetic": "/ˌkɒmpəˈtɪʃn/",
+        "pos": "n.",
+        "meaning": "竞争；比赛；竞赛。"
+      },
+      {
+        "word": "consistent",
+        "phonetic": "/kənˈsɪstənt/",
+        "pos": "adj.",
+        "meaning": "一致的；连贯的；始终如一的。"
+      },
+      {
+        "word": "conversation",
+        "phonetic": "/ˌkɒnvəˈseɪʃn/",
+        "pos": "n.",
+        "meaning": "交谈；谈话；会话。"
+      },
+      {
+        "word": "cook",
+        "phonetic": "/kʊk/",
+        "pos": "v.  / n.",
+        "meaning": "v. 烹饪；烹调；煮(或烘烤、煎炸等)；密谋；秘密策划\nn. 厨师；炊事员；做饭的人"
+      },
+      {
+        "word": "cooperate",
+        "phonetic": "/kəʊˈɒpəreɪt/",
+        "pos": "v.",
+        "meaning": "合作；协作；配合。"
+      },
+      {
+        "word": "cordial",
+        "phonetic": "/ˈkɔːdiəl/",
+        "pos": "adj. / n.",
+        "meaning": "热诚的；衷心的；甜果汁饮料。"
+      },
+      {
+        "word": "corner",
+        "phonetic": "/ˈkɔːnə/",
+        "pos": "n. / v.",
+        "meaning": "角落；拐角；将…逼入困境。"
+      },
+      {
+        "word": "correspond",
+        "phonetic": "/ˌkɒɹəˈspɒnd/",
+        "pos": "v.",
+        "meaning": "v.（用to构造）在性质、数量、质量、起源、结构、功能等方面等同或相似。| v.（用构造）在一段时间内交换信息，尤其是通过邮政信件。"
+      },
+      {
+        "word": "couch",
+        "phonetic": "/kaʊtʃ/",
+        "pos": "n. / v.",
+        "meaning": "沙发；长榻；表达；隐含。"
+      },
+      {
+        "word": "could",
+        "phonetic": "/kʊd/",
+        "pos": "v.",
+        "meaning": "can的过去式；能；能够。"
+      },
+      {
+        "word": "country",
+        "phonetic": "/ˈkʌntri/",
+        "pos": "n. / adj.",
+        "meaning": "国家；乡村；农村的。"
+      },
+      {
+        "word": "cousin",
+        "phonetic": "/ˈkʌzn/",
+        "pos": "n.",
+        "meaning": "堂兄弟；堂姐妹；表兄弟；表姐妹。"
+      },
+      {
+        "word": "critical",
+        "phonetic": "/ˈkrɪtɪkl/",
+        "pos": "adj.",
+        "meaning": "批评的；关键的；危急的；决定性的。"
+      },
+      {
+        "word": "crow",
+        "phonetic": "/krəʊ/",
+        "pos": "n. / v.",
+        "meaning": "乌鸦；鸡鸣；欢呼；吹嘘。"
+      },
+      {
+        "word": "cube",
+        "phonetic": "/kjuːb/",
+        "pos": "n.",
+        "meaning": "立方体；立方；三次幂。"
+      },
+      {
+        "word": "cue",
+        "phonetic": "/kjuː/",
+        "pos": "n. / v.",
+        "meaning": "提示；暗示；球杆；给…暗示。"
+      },
+      {
+        "word": "cultivate",
+        "phonetic": "/ˈkʌltɪveɪt/",
+        "pos": "v.",
+        "meaning": "耕作；种植；培养；陶冶。"
+      }
+    ]
+  },
+  {
+    "letter": "D",
+    "words": [
+      {
+        "word": "damn",
+        "phonetic": "/dæm/",
+        "pos": "n",
+        "meaning": "n.使用“该死”作为诅咒。| n.一个小的、可以忽略不计的量，价值不大；一点点。|v.判下地狱。"
+      },
+      {
+        "word": "danger",
+        "phonetic": "/ˈdeɪn.dʒə(ɹ)/",
+        "pos": "n",
+        "meaning": "n.可能受到伤害；危险。| n.可能造成伤害的实例或原因。|v.要求承担责任。"
+      },
+      {
+        "word": "daring",
+        "phonetic": "/ˈdeərɪŋ/",
+        "pos": "adj. / n.",
+        "meaning": "大胆的；勇敢的；冒险精神。"
+      },
+      {
+        "word": "data",
+        "phonetic": "/ˈdeɪtə/",
+        "pos": "n.",
+        "meaning": "数据；资料；datum的复数。"
+      },
+      {
+        "word": "debt",
+        "phonetic": "/det/",
+        "pos": "n.",
+        "meaning": "债务；欠款；负债状态。"
+      },
+      {
+        "word": "decent",
+        "phonetic": "/ˈdiːsnt/",
+        "pos": "adj.",
+        "meaning": "体面的；正派的；得体的；相当好的。"
+      },
+      {
+        "word": "degree",
+        "phonetic": "/dɪˈɡriː/",
+        "pos": "n.",
+        "meaning": "程度；度数；学位；等级。"
+      },
+      {
+        "word": "deliberate",
+        "phonetic": "/dɪˈlɪbərət/",
+        "pos": "adj. / v.",
+        "meaning": "故意的；深思熟虑的；仔细考虑。"
+      },
+      {
+        "word": "delivery",
+        "phonetic": "/dɪˈlɪvəri/",
+        "pos": "n.",
+        "meaning": "交付；递送；分娩；演讲方式。"
+      },
+      {
+        "word": "demonstrate",
+        "phonetic": "/ˈdemənstreɪt/",
+        "pos": "v.",
+        "meaning": "演示；展示；证明；示威。"
+      },
+      {
+        "word": "dependent",
+        "phonetic": "/dɪˈpendənt/",
+        "pos": "adj. / n.",
+        "meaning": "依靠的；依赖的；依赖他人者。"
+      },
+      {
+        "word": "depth",
+        "phonetic": "/depθ/",
+        "pos": "n.",
+        "meaning": "深度；深处；深奥。"
+      },
+      {
+        "word": "derive",
+        "phonetic": "/dɪˈraɪv/",
+        "pos": "v.",
+        "meaning": "取得；起源；衍生；推导。"
+      },
+      {
+        "word": "desk",
+        "phonetic": "/desk/",
+        "pos": "n.",
+        "meaning": "书桌；办公桌；服务台。"
+      },
+      {
+        "word": "direction",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "方向"
+      },
+      {
+        "word": "directory",
+        "phonetic": "/dəˈrektəri/",
+        "pos": "n.",
+        "meaning": "目录；号码簿；董事名录。"
+      },
+      {
+        "word": "displace",
+        "phonetic": "/dɪsˈpleɪs/",
+        "pos": "v.",
+        "meaning": "取代；置换；使背井离乡。"
+      },
+      {
+        "word": "dissappoint",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "使失望"
+      },
+      {
+        "word": "dissipate",
+        "phonetic": "/ˈdɪsɪpeɪt/",
+        "pos": "v.",
+        "meaning": "v. 消散；(使)消失；驱散；浪费；挥霍；消磨(时间、金钱等)"
+      },
+      {
+        "word": "distract",
+        "phonetic": "/dɪsˈtrækt/",
+        "pos": "v.",
+        "meaning": "分散；使分心；打扰。"
+      },
+      {
+        "word": "district",
+        "phonetic": "/ˈdɪstrɪkt/",
+        "pos": "n.",
+        "meaning": "区；地区；行政区。"
+      },
+      {
+        "word": "disturb",
+        "phonetic": "/dɪsˈtɜːb/",
+        "pos": "v.",
+        "meaning": "打扰；扰乱；妨碍；使不安。"
+      },
+      {
+        "word": "donkey",
+        "phonetic": "/ˈdɒŋki/",
+        "pos": "n.",
+        "meaning": "驴；笨蛋。"
+      },
+      {
+        "word": "dragon",
+        "phonetic": "/ˈdræɡən/",
+        "pos": "n.",
+        "meaning": "龙；凶暴的人。"
+      },
+      {
+        "word": "drastic",
+        "phonetic": "/ˈdræstɪk/",
+        "pos": "adj.",
+        "meaning": "激烈的；猛烈的；极端的。"
+      },
+      {
+        "word": "durable",
+        "phonetic": "/ˈdjʊərəbl/",
+        "pos": "adj.",
+        "meaning": "耐用的；持久的。"
+      }
+    ]
+  },
+  {
+    "letter": "E",
+    "words": [
+      {
+        "word": "earthquake",
+        "phonetic": "/ˈɜːθkweɪk/",
+        "pos": "n.",
+        "meaning": "地震。"
+      },
+      {
+        "word": "ecology",
+        "phonetic": "/ɛˈkɒlədʒi/",
+        "pos": "n",
+        "meaning": "n.生物学中研究生物体与其环境以及彼此之间关系的分支。"
+      },
+      {
+        "word": "effect",
+        "phonetic": "/ɪˈfekt/",
+        "pos": "n. / v.",
+        "meaning": "效果；影响；生效；实现。"
+      },
+      {
+        "word": "eighteen",
+        "phonetic": "/ˌeɪˈtiːn/",
+        "pos": "n. / adj..",
+        "meaning": "n. 十八；十八个\nadj. 十八(的)；十八个(的)；(英)(电影)适于年满18岁者观看的"
+      },
+      {
+        "word": "eloquent",
+        "phonetic": "/ˈɛl.əˌkwənt/",
+        "pos": "adj",
+        "meaning": "adj.说服力强，口齿伶俐"
+      },
+      {
+        "word": "endeavor",
+        "phonetic": "/ɪnˈdevə/",
+        "pos": "n. / v.",
+        "meaning": "努力；尽力；尝试。"
+      },
+      {
+        "word": "enemy",
+        "phonetic": "/ˈenəmi/",
+        "pos": "n.",
+        "meaning": "敌人；仇敌；敌军。"
+      },
+      {
+        "word": "engage",
+        "phonetic": "/ɪnˈɡeɪdʒ/",
+        "pos": "v.",
+        "meaning": "从事；雇佣；订婚；吸引。"
+      },
+      {
+        "word": "entire",
+        "phonetic": "/ɪnˈtaɪə/",
+        "pos": "adj.",
+        "meaning": "整个的；全部的；完整的。"
+      },
+      {
+        "word": "essence",
+        "phonetic": "/ˈesns/",
+        "pos": "n.",
+        "meaning": "本质；实质；精华。"
+      },
+      {
+        "word": "essential",
+        "phonetic": "/ɪˈsenʃl/",
+        "pos": "adj. / n.",
+        "meaning": "必要的；基本的；本质；要素。"
+      },
+      {
+        "word": "even",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "甚至"
+      },
+      {
+        "word": "everyday",
+        "phonetic": "/ˈevrideɪ/",
+        "pos": "adj.",
+        "meaning": "每天的；日常的。"
+      },
+      {
+        "word": "evolution",
+        "phonetic": "/ˌiːvəˈluːʃn/",
+        "pos": "n.",
+        "meaning": "进化；演变；发展。"
+      },
+      {
+        "word": "exaggerate",
+        "phonetic": "/ɪɡˈzædʒəreɪt/",
+        "pos": "v.",
+        "meaning": "夸大；夸张。"
+      },
+      {
+        "word": "exceed",
+        "phonetic": "/ɪkˈsiːd/",
+        "pos": "v.",
+        "meaning": "超过；超越；胜过。"
+      },
+      {
+        "word": "exhibition",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "展览"
+      },
+      {
+        "word": "exotic",
+        "phonetic": "/ɪɡˈzɒtɪk/",
+        "pos": "adj.",
+        "meaning": "外来的；异国的；奇异的。"
+      },
+      {
+        "word": "expend",
+        "phonetic": "/ɪkˈspend/",
+        "pos": "v.",
+        "meaning": "花费；消费；消耗。"
+      },
+      {
+        "word": "expensive",
+        "phonetic": "/ɪkˈspensɪv/",
+        "pos": "adj.",
+        "meaning": "昂贵的；花钱多的。"
+      },
+      {
+        "word": "explanation",
+        "phonetic": "/ˌekspləˈneɪʃn/",
+        "pos": "n.",
+        "meaning": "解释；说明；阐述。"
+      },
+      {
+        "word": "export",
+        "phonetic": "/ˈɛks.pɔːt/",
+        "pos": "n",
+        "meaning": "n.出口的东西|n.出口的行为|v.带走"
+      },
+      {
+        "word": "extra",
+        "phonetic": "/ˈekstrə/",
+        "pos": "adj. / adv. / n.",
+        "meaning": "额外的；特别地；额外之物。"
+      },
+      {
+        "word": "extravagant",
+        "phonetic": "/ɪkˈstrævəɡənt/",
+        "pos": "adj.",
+        "meaning": "奢侈的；浪费的；过度的。"
+      }
+    ]
+  },
+  {
+    "letter": "F",
+    "words": [
+      {
+        "word": "fail",
+        "phonetic": "/feɪl/",
+        "pos": "v. / n.",
+        "meaning": "失败；不及格；衰退。"
+      },
+      {
+        "word": "fair",
+        "phonetic": "/feː(ə)/",
+        "pos": "n.",
+        "meaning": "n.公平的东西（在形容词的各种意义上）。|n.一个女人，一个“公平性别”的成员；也作为一个集体单数，女性。| v.使表面变得平滑或均匀（尤其是表面上的连接或接合处）。"
+      },
+      {
+        "word": "false",
+        "phonetic": "/fɔːls/",
+        "pos": "adj.",
+        "meaning": "错误的；假的；伪造的。"
+      },
+      {
+        "word": "fan",
+        "phonetic": "/fæn/",
+        "pos": "n. / v.",
+        "meaning": "扇子；风扇；迷；煽动。"
+      },
+      {
+        "word": "fascinate",
+        "phonetic": "/ˈfæsɪneɪt/",
+        "pos": "v.",
+        "meaning": "使着迷；使神魂颠倒。"
+      },
+      {
+        "word": "fashionable",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "时尚的"
+      },
+      {
+        "word": "fate",
+        "phonetic": "/feɪt/",
+        "pos": "n. / v.",
+        "meaning": "命运；宿命；注定。"
+      },
+      {
+        "word": "find",
+        "phonetic": "/faɪnd/",
+        "pos": "v. / n.",
+        "meaning": "找到；发现；发觉；发现物。"
+      },
+      {
+        "word": "flame",
+        "phonetic": "/fleɪm/",
+        "pos": "n. / v.",
+        "meaning": "火焰；火舌；燃烧；发光。"
+      },
+      {
+        "word": "flap",
+        "phonetic": "/flæp/",
+        "pos": "n. / v.",
+        "meaning": "拍打；片状物；摆动；激动。"
+      },
+      {
+        "word": "flee",
+        "phonetic": "/fliː/",
+        "pos": "v.",
+        "meaning": "逃跑；逃离；逃避。"
+      },
+      {
+        "word": "flood",
+        "phonetic": "/flʌd/",
+        "pos": "n. / v.",
+        "meaning": "洪水；水灾；淹没；泛滥。"
+      },
+      {
+        "word": "flour",
+        "phonetic": "/ˈflaʊə/",
+        "pos": "n. / v.",
+        "meaning": "面粉；粉状物质；撒粉。"
+      },
+      {
+        "word": "forehead",
+        "phonetic": "/ˈfɔːhed/",
+        "pos": "n.",
+        "meaning": "前额；额头。"
+      },
+      {
+        "word": "fork",
+        "phonetic": "/fɔːk/",
+        "pos": "n. / v.",
+        "meaning": "叉子；分叉；岔路；用叉叉起。"
+      },
+      {
+        "word": "fortunately",
+        "phonetic": "/ˈfɔːt͡ʃənɪtli/",
+        "pos": "adv.",
+        "meaning": "adv.很幸运。这是（或曾经是）幸运的。"
+      },
+      {
+        "word": "four",
+        "phonetic": "/fɔː/",
+        "pos": "num",
+        "meaning": "四；四个。"
+      },
+      {
+        "word": "fulfil",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "实现"
+      },
+      {
+        "word": "fund",
+        "phonetic": "/ˈfʌnd/",
+        "pos": "n",
+        "meaning": "n.金额或资金来源。| n.管理这些钱的组织。|v.付钱。"
+      },
+      {
+        "word": "funny",
+        "phonetic": "/ˈfʌni/",
+        "pos": "adj.",
+        "meaning": "有趣的；滑稽的；奇怪的。"
+      },
+      {
+        "word": "fuss",
+        "phonetic": "/fʌs/",
+        "pos": "n. / v.",
+        "meaning": "大惊小怪；小题大做；烦恼。"
+      }
+    ]
+  },
+  {
+    "letter": "G",
+    "words": [
+      {
+        "word": "galaxy",
+        "phonetic": "/ˈɡæləksi/",
+        "pos": "n.",
+        "meaning": "星系；银河系；一群显赫的人。"
+      },
+      {
+        "word": "gap",
+        "phonetic": "/ɡæp/",
+        "pos": "n.",
+        "meaning": "缺口；间隔；差距；分歧。"
+      },
+      {
+        "word": "gasp",
+        "phonetic": "/ɡɑːsp/",
+        "pos": "v. / n.",
+        "meaning": "喘气；倒抽气；喘着气说。"
+      },
+      {
+        "word": "generation",
+        "phonetic": "/ˌdʒenəˈreɪʃn/",
+        "pos": "n.",
+        "meaning": "一代；一代人；产生；生殖。"
+      },
+      {
+        "word": "geometry",
+        "phonetic": "/dʒiˈɒmətri/",
+        "pos": "n.",
+        "meaning": "几何学；几何形状。"
+      },
+      {
+        "word": "gloomy",
+        "phonetic": "/ˈɡluːmi/",
+        "pos": "adj.",
+        "meaning": "阴暗的；忧郁的；沮丧的。"
+      },
+      {
+        "word": "goose",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "鹅"
+      },
+      {
+        "word": "graph",
+        "phonetic": "/ɡɹæf/",
+        "pos": "n",
+        "meaning": "n.（应用数学）一种数据图（数据的图形表示），旨在说明一组（或多组）数字（数量、测量值或指示性数字）与参考集之间的关系，参考集的元素与前一组的元素相索引，可以是数字，也可以不是数字。|n.构成实函数图形表示的一组点；（形式上）给定函数f的一组元组（x_1，x_2，\\ldots，x_m，y）\\in\\R^{m+1}，其中y=f。"
+      },
+      {
+        "word": "grass",
+        "phonetic": "/ɡrɑːs/",
+        "pos": "n. / v.",
+        "meaning": "草；草地；放牧；使吃草。"
+      },
+      {
+        "word": "greedy",
+        "phonetic": "/ˈɡriːdi/",
+        "pos": "adj.",
+        "meaning": "贪婪的；贪吃的；渴望的。"
+      }
+    ]
+  },
+  {
+    "letter": "H",
+    "words": [
+      {
+        "word": "hall",
+        "phonetic": "/hɔːl/",
+        "pos": "n.",
+        "meaning": "大厅；礼堂；门厅。"
+      },
+      {
+        "word": "halt",
+        "phonetic": "/hɔːlt/",
+        "pos": "v. / n.",
+        "meaning": "停止；暂停；阻止。"
+      },
+      {
+        "word": "handkerchief",
+        "phonetic": "/ˈhæŋkətʃɪf/",
+        "pos": "n.",
+        "meaning": "手帕；纸巾。"
+      },
+      {
+        "word": "hang",
+        "phonetic": "/hæŋ/",
+        "pos": "v. / n.",
+        "meaning": "悬挂；吊；绞死；悬挂方式。"
+      },
+      {
+        "word": "hare",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "野兔"
+      },
+      {
+        "word": "hatch",
+        "phonetic": "/hætʃ/",
+        "pos": "v. / n.",
+        "meaning": "孵化；孵出；策划；舱口。"
+      },
+      {
+        "word": "hemisphere",
+        "phonetic": "/ˈhemɪsfɪə/",
+        "pos": "n.",
+        "meaning": "半球；大脑半球。"
+      },
+      {
+        "word": "hide",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "隐藏"
+      },
+      {
+        "word": "highway",
+        "phonetic": "/ˈhaɪweɪ/",
+        "pos": "n.",
+        "meaning": "公路；交通要道。"
+      },
+      {
+        "word": "historian",
+        "phonetic": "/hɪˈstɔːriən/",
+        "pos": "n.",
+        "meaning": "历史学家；编史者。"
+      },
+      {
+        "word": "host",
+        "phonetic": "/həʊst/",
+        "pos": "n. / v.",
+        "meaning": "主人；主持人；主办；主持。"
+      },
+      {
+        "word": "hostess",
+        "phonetic": "/ˈhəʊstəs/",
+        "pos": "n.",
+        "meaning": "女主人；女主持人；空姐。"
+      },
+      {
+        "word": "hug",
+        "phonetic": "/hʌɡ/",
+        "pos": "v. / n.",
+        "meaning": "拥抱；紧抱。"
+      },
+      {
+        "word": "human",
+        "phonetic": "/ˈhjuːmən/",
+        "pos": "adj. / n.",
+        "meaning": "人的；人类的；人。"
+      },
+      {
+        "word": "hunt",
+        "phonetic": "/hʌnt/",
+        "pos": "v. / n.",
+        "meaning": "打猎；搜寻；追捕。"
+      }
+    ]
+  },
+  {
+    "letter": "I",
+    "words": [
+      {
+        "word": "illustrate",
+        "phonetic": "/ˈɪləstreɪt/",
+        "pos": "v.",
+        "meaning": "阐明；举例说明；加插图于。"
+      },
+      {
+        "word": "immigrant",
+        "phonetic": "/ˈɪmɪɡrənt/",
+        "pos": "n. / adj.",
+        "meaning": "移民；侨民；移民的。"
+      },
+      {
+        "word": "implicit",
+        "phonetic": "/ɪmˈplɪsɪt/",
+        "pos": "adj.",
+        "meaning": "含蓄的；暗示的；绝对的。"
+      },
+      {
+        "word": "impression",
+        "phonetic": "/ɪmˈpreʃn/",
+        "pos": "n.",
+        "meaning": "印象；感想；压痕；印记。"
+      },
+      {
+        "word": "incline",
+        "phonetic": "/ɪnˈklaɪn/",
+        "pos": "v. / n.",
+        "meaning": "倾斜；倾向于；斜坡。"
+      },
+      {
+        "word": "increasingly",
+        "phonetic": "/ɪnˈkriːsɪŋli/",
+        "pos": "adv.",
+        "meaning": "越来越多地；日益；逐渐增加地。"
+      },
+      {
+        "word": "indicate",
+        "phonetic": "/ˈɪndɪkeɪt/",
+        "pos": "v.",
+        "meaning": "表明；指出；预示；象征。"
+      },
+      {
+        "word": "indignant",
+        "phonetic": "/ɪnˈdɪɡnənt/",
+        "pos": "adj.",
+        "meaning": "愤怒的；愤慨的；义愤的。"
+      },
+      {
+        "word": "inevitable",
+        "phonetic": "/ɪnˈevɪtəbl/",
+        "pos": "adj.",
+        "meaning": "不可避免的；必然的。"
+      },
+      {
+        "word": "inferior",
+        "phonetic": "/ɪnˈfɪəriə/",
+        "pos": "adj. / n.",
+        "meaning": "低劣的；下级的；下部；次品。"
+      },
+      {
+        "word": "inhabit",
+        "phonetic": "/ɪnˈhæbɪt/",
+        "pos": "v.",
+        "meaning": "居住于；栖息于。"
+      },
+      {
+        "word": "inhabitant",
+        "phonetic": "/ɪnˈhæbɪtənt/",
+        "pos": "n.",
+        "meaning": "居民；居住者。"
+      },
+      {
+        "word": "initiative",
+        "phonetic": "/ɪˈnɪʃətɪv/",
+        "pos": "n. / adj.",
+        "meaning": "主动性；倡议；主动权；创始的。"
+      },
+      {
+        "word": "innocent",
+        "phonetic": "/ˈɪnəsnt/",
+        "pos": "adj. / n.",
+        "meaning": "无辜的；清白的；天真的；单纯的人。"
+      },
+      {
+        "word": "insight",
+        "phonetic": "/ˈɪnsaɪt/",
+        "pos": "n.",
+        "meaning": "洞察力；洞悉；深刻见解。"
+      },
+      {
+        "word": "installation",
+        "phonetic": "/ˌɪnstəˈleɪʃn/",
+        "pos": "n.",
+        "meaning": "安装；装置；设施；就职。"
+      },
+      {
+        "word": "integrate",
+        "phonetic": "/ˈɪntɪɡreɪt/",
+        "pos": "v.",
+        "meaning": "整合；使完整；使成整体；积分。"
+      },
+      {
+        "word": "intellect",
+        "phonetic": "/ˈɪntəlekt/",
+        "pos": "n.",
+        "meaning": "智力；思维能力；智者。"
+      },
+      {
+        "word": "intensify",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "加强"
+      },
+      {
+        "word": "internal",
+        "phonetic": "/ɪnˈtɜːnl/",
+        "pos": "adj.",
+        "meaning": "内部的；国内的；内在的。"
+      },
+      {
+        "word": "intimidate",
+        "phonetic": "/ɪnˈtɪmɪdeɪt/",
+        "pos": "v.",
+        "meaning": "恐吓；威胁；胁迫。"
+      },
+      {
+        "word": "into",
+        "phonetic": "/ˈɪntʊ/",
+        "pos": "prep",
+        "meaning": "进入…里面；成为…状态。"
+      },
+      {
+        "word": "intrigue",
+        "phonetic": "/ɪnˈtriːɡ/",
+        "pos": "n. / v.",
+        "meaning": "阴谋；诡计；激起…的兴趣；密谋。"
+      },
+      {
+        "word": "invade",
+        "phonetic": "/ɪnˈveɪd/",
+        "pos": "v.",
+        "meaning": "侵略；入侵；涌入。"
+      }
+    ]
+  },
+  {
+    "letter": "J",
+    "words": [
+      {
+        "word": "jet",
+        "phonetic": "/dʒet/",
+        "pos": "n. / v.",
+        "meaning": "喷气式飞机；喷射；黑玉；喷出。"
+      },
+      {
+        "word": "jewish",
+        "phonetic": "/ˈdʒuːɪʃ/",
+        "pos": "adj.",
+        "meaning": "犹太的；犹太人（似）的；犹太教的。"
+      },
+      {
+        "word": "joy",
+        "phonetic": "/dʒɔɪ/",
+        "pos": "n. / v.",
+        "meaning": "喜悦；快乐；令人高兴的事；高兴。"
+      },
+      {
+        "word": "judge",
+        "phonetic": "/dʒʌdʒ/",
+        "pos": "n. / v.",
+        "meaning": "法官；裁判；判断；评价。"
+      },
+      {
+        "word": "junction",
+        "phonetic": "/ˈdʒʌŋkʃn/",
+        "pos": "n.",
+        "meaning": "连接；汇合处；交叉路口；枢纽。"
+      }
+    ]
+  },
+  {
+    "letter": "K",
+    "words": [
+      {
+        "word": "king",
+        "phonetic": "/kɪŋ/",
+        "pos": "n",
+        "meaning": "n.男性君主；领导君主制的人。如果是绝对君主制，那么他就是国家的最高统治者。| n.有权势或有重大影响力的人。| v.加冕为王，立（某人）为王。"
+      },
+      {
+        "word": "kiss",
+        "phonetic": "/kɪs/",
+        "pos": "v. / n.",
+        "meaning": "吻；接吻；轻拂。"
+      }
+    ]
+  },
+  {
+    "letter": "L",
+    "words": [
+      {
+        "word": "labor",
+        "phonetic": "/ˈleɪbə/",
+        "pos": "n. / v.",
+        "meaning": "劳动；劳工；工作；努力。"
+      },
+      {
+        "word": "last",
+        "phonetic": "/lɑːst/",
+        "pos": "adj. / adv. / v.",
+        "meaning": "最后的；上一个；持续；够用。"
+      },
+      {
+        "word": "late",
+        "phonetic": "/leɪt/",
+        "pos": "adj. / adv.",
+        "meaning": "迟的；晚的；已故的；最近。"
+      },
+      {
+        "word": "latitude",
+        "phonetic": "/ˈlætɪtjuːd/",
+        "pos": "n.",
+        "meaning": "纬度；纬度地区；自由。"
+      },
+      {
+        "word": "launch",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "发射"
+      },
+      {
+        "word": "lawn",
+        "phonetic": "/lɔːn/",
+        "pos": "n.",
+        "meaning": "草坪；草地。"
+      },
+      {
+        "word": "lemon",
+        "phonetic": "/ˈlemən/",
+        "pos": "n.",
+        "meaning": "柠檬；柠檬树；柠檬色；次品。"
+      },
+      {
+        "word": "line",
+        "phonetic": "/laɪn/",
+        "pos": "n. / v.",
+        "meaning": "线；线条；排；列；划线；排队。"
+      },
+      {
+        "word": "literature",
+        "phonetic": "/ˈlɪtrətʃə/",
+        "pos": "n.",
+        "meaning": "文学；文学作品；文献。"
+      },
+      {
+        "word": "litter",
+        "phonetic": "/ˈlɪtə/",
+        "pos": "n. / v.",
+        "meaning": "垃圾；一窝幼崽；乱扔垃圾。"
+      },
+      {
+        "word": "little",
+        "phonetic": "/ˈlɪtl/",
+        "pos": "adj. / adv. / n.",
+        "meaning": "小的；很少的；一点儿；短时间。"
+      },
+      {
+        "word": "lose",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "失去"
+      },
+      {
+        "word": "loudly",
+        "phonetic": "/ˈlaʊdli/",
+        "pos": "adv.",
+        "meaning": "大声地；高声地；吵闹地。"
+      },
+      {
+        "word": "lovely",
+        "phonetic": "/ˈlʌvli/",
+        "pos": "adj.",
+        "meaning": "可爱的；美丽的；令人愉快的。"
+      },
+      {
+        "word": "lover",
+        "phonetic": "/ˈlʌvə/",
+        "pos": "n.",
+        "meaning": "n.以浪漫的方式爱和关心他人的人；爱人、爱人、灵魂伴侣、男朋友、女朋友或配偶。| n.性伴侣，尤指与某人有染的人。"
+      }
+    ]
+  },
+  {
+    "letter": "M",
+    "words": [
+      {
+        "word": "maintain",
+        "phonetic": "/meɪnˈteɪn/",
+        "pos": "v.",
+        "meaning": "维持；保持；维修；坚持；主张。"
+      },
+      {
+        "word": "manifest",
+        "phonetic": "/ˈmænɪfest/",
+        "pos": "adj. / v. / n.",
+        "meaning": "明显的；显现；显示；舱单。"
+      },
+      {
+        "word": "married",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "已婚"
+      },
+      {
+        "word": "mat",
+        "phonetic": "/mæt/",
+        "pos": "n. / v. / adj",
+        "meaning": "垫子；地垫；编织物；缠结；无光泽的。"
+      },
+      {
+        "word": "material",
+        "phonetic": "/məˈtɪəriəl/",
+        "pos": "n. / adj.",
+        "meaning": "材料；原料；物质；物质的；重要的。"
+      },
+      {
+        "word": "mayor",
+        "phonetic": "/meə/",
+        "pos": "n.",
+        "meaning": "市长；镇长。"
+      },
+      {
+        "word": "medical",
+        "phonetic": "/ˈmedɪkl/",
+        "pos": "adj. / n.",
+        "meaning": "医学的；医疗的；内科的；体格检查。"
+      },
+      {
+        "word": "medieval",
+        "phonetic": "/ˌmediˈiːvl/",
+        "pos": "adj.",
+        "meaning": "中世纪的；中古的。"
+      },
+      {
+        "word": "microcomputer",
+        "phonetic": "/ˈmaɪkrəʊkəmpjuːtə/",
+        "pos": "n.",
+        "meaning": "微型计算机；微机。"
+      },
+      {
+        "word": "midday",
+        "phonetic": "/ˈmɪddeɪ/",
+        "pos": "n. / adj.",
+        "meaning": "正午；中午；正午的。"
+      },
+      {
+        "word": "mill",
+        "phonetic": "/mɪl/",
+        "pos": "n. / v.",
+        "meaning": "磨坊；工厂；碾磨；轧制。"
+      },
+      {
+        "word": "misfortune",
+        "phonetic": "/mɪsˈfɔːtʃuːn/",
+        "pos": "n.",
+        "meaning": "不幸；厄运；灾难。"
+      },
+      {
+        "word": "mislead",
+        "phonetic": "/mɪsˈliːd/",
+        "pos": "v.",
+        "meaning": "误导；带错路；使误解。"
+      },
+      {
+        "word": "missile",
+        "phonetic": "/ˈmɪsaɪl/",
+        "pos": "n.",
+        "meaning": "导弹；投射物；发射物。"
+      },
+      {
+        "word": "mistress",
+        "phonetic": "/ˈmɪstrəs/",
+        "pos": "n.",
+        "meaning": "女主人；情妇；女教师；（女）主人。"
+      },
+      {
+        "word": "murder",
+        "phonetic": "",
+        "pos": "v.",
+        "meaning": "谋杀"
+      }
+    ]
+  },
+  {
+    "letter": "N",
+    "words": [
+      {
+        "word": "national",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "国家的"
+      },
+      {
+        "word": "native",
+        "phonetic": "/ˈneɪtɪv/",
+        "pos": "adj. / n.",
+        "meaning": "本地的；土著的；本地人；土生植物。"
+      },
+      {
+        "word": "near",
+        "phonetic": "/nɪə/",
+        "pos": "adv. / prep. / adj.",
+        "meaning": "近；接近；靠近；亲近的。"
+      },
+      {
+        "word": "newly",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "新近，最近"
+      },
+      {
+        "word": "nice",
+        "phonetic": "/naɪs/",
+        "pos": "adj.",
+        "meaning": "美好的；愉快的；友好的；细致的。"
+      },
+      {
+        "word": "no",
+        "phonetic": "/nəʊ/",
+        "pos": "adv. / n. / adj.",
+        "meaning": "不；否；没有；拒绝。"
+      },
+      {
+        "word": "nobody",
+        "phonetic": "/ˈnəʊbədi/",
+        "pos": "pron. / n.",
+        "meaning": "没有人；无人；小人物。"
+      },
+      {
+        "word": "noon",
+        "phonetic": "/nuːn/",
+        "pos": "n.",
+        "meaning": "中午；正午。"
+      },
+      {
+        "word": "norm",
+        "phonetic": "/nɔːm/",
+        "pos": "n.",
+        "meaning": "规范；标准；准则；定额。"
+      },
+      {
+        "word": "notable",
+        "phonetic": "/ˈnəʊtəbl/",
+        "pos": "adj. / n.",
+        "meaning": "显著的；著名的；值得注意的；名人。"
+      },
+      {
+        "word": "nothing",
+        "phonetic": "/ˈnʌθɪŋ/",
+        "pos": "pron. / n. / adv.",
+        "meaning": "没有东西；没有事情；无关紧要的事。"
+      },
+      {
+        "word": "nourish",
+        "phonetic": "/ˈnʌrɪʃ/",
+        "pos": "v.",
+        "meaning": "滋养；养育；施肥；支持；培养。"
+      }
+    ]
+  },
+  {
+    "letter": "O",
+    "words": [
+      {
+        "word": "oblige",
+        "phonetic": "/əˈblaɪdʒ/",
+        "pos": "v.",
+        "meaning": "迫使；强制；帮忙；施恩于。"
+      },
+      {
+        "word": "observer",
+        "phonetic": "/əbˈzɜːvə/",
+        "pos": "n.",
+        "meaning": "观察者；观察员；旁观者。"
+      },
+      {
+        "word": "offer",
+        "phonetic": "/ˈɑfɚ/",
+        "pos": "n",
+        "meaning": "n.已提出的建议。| n.提出、出价、提供或投标的东西。"
+      },
+      {
+        "word": "on",
+        "phonetic": "/ɒn/",
+        "pos": "v.",
+        "meaning": "v.打开|形容词。处于活跃、正常或可操作的状态。| adj.按计划执行；正在发生。"
+      },
+      {
+        "word": "opposite",
+        "phonetic": "/ˈɒpəzɪt/",
+        "pos": "adj. / prep. / n. / adv.",
+        "meaning": "对面的；相反的；对立面；在对面。"
+      },
+      {
+        "word": "optional",
+        "phonetic": "/ˈɒpʃənl/",
+        "pos": "adj.",
+        "meaning": "可选择的；随意的；非强制的。"
+      },
+      {
+        "word": "ore",
+        "phonetic": "/ɔː/",
+        "pos": "n.",
+        "meaning": "矿石；矿砂。"
+      },
+      {
+        "word": "output",
+        "phonetic": "/ˈaʊtpʊt/",
+        "pos": "n",
+        "meaning": "n.生产；生产、创造或完成的数量。| n.从计算机发出的数据，如显示器或打印机等输出设备，或从计算机上的一个程序发送到另一个程序的数据。|v.生产、创造或完成。"
+      },
+      {
+        "word": "outside",
+        "phonetic": "/ˌaʊtˈsaɪd/",
+        "pos": "n. / adv. / adj. / prep.",
+        "meaning": "外面；外部；在…外面；外部的。"
+      },
+      {
+        "word": "oval",
+        "phonetic": "/ˈəʊvl/",
+        "pos": "adj. / n.",
+        "meaning": "椭圆形的；椭圆；卵形。"
+      },
+      {
+        "word": "overlook",
+        "phonetic": "/ˌəʊvəˈlʊk/",
+        "pos": "v.",
+        "meaning": "俯瞰；忽略；忽视；宽恕。"
+      },
+      {
+        "word": "owner",
+        "phonetic": "/ˈəʊnə/",
+        "pos": "n.",
+        "meaning": "所有者；物主；主人。"
+      }
+    ]
+  },
+  {
+    "letter": "P",
+    "words": [
+      {
+        "word": "pedal",
+        "phonetic": "/ˈpedl/",
+        "pos": "n. / v.",
+        "meaning": "踏板；踩踏板；骑自行车。"
+      },
+      {
+        "word": "periodic",
+        "phonetic": "/ˌpɪəriˈɒdɪk/",
+        "pos": "adj.",
+        "meaning": "周期的；定期的；间歇的。"
+      },
+      {
+        "word": "photograph",
+        "phonetic": "/ˈfəʊ.tə.ˌɡɹɑːf/",
+        "pos": "n",
+        "meaning": "n.通过将图像投影到感光表面（如化学处理过的板或胶片、CCD接收器等）上而创建的图片。|v.拍照。|v.在内存中永久修复等。"
+      },
+      {
+        "word": "player",
+        "phonetic": "/ˈpleɪə/",
+        "pos": "n.",
+        "meaning": "运动员；演奏者；演员；玩家。"
+      },
+      {
+        "word": "plea",
+        "phonetic": "/pliː/",
+        "pos": "n.",
+        "meaning": "恳求；请求；辩解；借口。"
+      },
+      {
+        "word": "plot",
+        "phonetic": "/plɒt/",
+        "pos": "n. / v.",
+        "meaning": "情节；阴谋；小块土地；绘图；密谋。"
+      },
+      {
+        "word": "possibly",
+        "phonetic": "/ˈpɒsəbli/",
+        "pos": "adv.",
+        "meaning": "可能地；也许；或者。"
+      },
+      {
+        "word": "postman",
+        "phonetic": "/ˈpəʊsmən/",
+        "pos": "n.",
+        "meaning": "n.将邮件投递到住宅或商业地址或公共邮箱和/或从其收集邮件的人（隐含男性）。| n.财政法院两位最有经验的大律师之一，在动议中享有优先权，从他坐的地方被称为大律师，另一位是大律师。"
+      },
+      {
+        "word": "prefer",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "更喜欢"
+      },
+      {
+        "word": "president",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "总统"
+      },
+      {
+        "word": "press",
+        "phonetic": "/pres/",
+        "pos": "v. / n.",
+        "meaning": "压；按；逼迫；新闻界；出版社。"
+      },
+      {
+        "word": "pretend",
+        "phonetic": "/pɹɪˈtɛnd/",
+        "pos": "v.",
+        "meaning": "v.声称，指称，尤指虚假或故意欺骗。| v.假装、影响（状态、品质等）。| adj.不是它所代表的样子；想象的，假装的。"
+      },
+      {
+        "word": "primitive",
+        "phonetic": "/ˈprɪmətɪv/",
+        "pos": "adj. / n.",
+        "meaning": "原始的；早期的；简单的；原始人。"
+      },
+      {
+        "word": "process",
+        "phonetic": "/ˈprəʊses/",
+        "pos": "n. / v.",
+        "meaning": "过程；进程；加工；处理。"
+      },
+      {
+        "word": "proficiency",
+        "phonetic": "/prəˈfɪʃnsi/",
+        "pos": "n.",
+        "meaning": "熟练；精通；水平。"
+      },
+      {
+        "word": "proof",
+        "phonetic": "/pruːf/",
+        "pos": "n. / adj.",
+        "meaning": "证据；证明；校样；防…的。"
+      },
+      {
+        "word": "provide",
+        "phonetic": "/prəˈvaɪd/",
+        "pos": "v.",
+        "meaning": "提供；供应；规定。"
+      },
+      {
+        "word": "punch",
+        "phonetic": "/pʌntʃ/",
+        "pos": "n. / v.",
+        "meaning": "拳打；打孔机；用拳猛击；打孔。"
+      },
+      {
+        "word": "puppet",
+        "phonetic": "/ˈpʌpɪt/",
+        "pos": "n.",
+        "meaning": "木偶；傀儡；受他人操纵的人。"
+      }
+    ]
+  },
+  {
+    "letter": "R",
+    "words": [
+      {
+        "word": "really",
+        "phonetic": "/ˈriːəli/",
+        "pos": "adv.",
+        "meaning": "真正地；确实；实际上；很。"
+      },
+      {
+        "word": "reckless",
+        "phonetic": "/ˈrekləs/",
+        "pos": "adj.",
+        "meaning": "鲁莽的；不计后果的；粗心大意的。"
+      },
+      {
+        "word": "reclaim",
+        "phonetic": "/rɪˈkleɪm/",
+        "pos": "v.",
+        "meaning": "开垦；回收；改造；感化。"
+      },
+      {
+        "word": "recreation",
+        "phonetic": "/ˌrekriˈeɪʃn/",
+        "pos": "n.",
+        "meaning": "娱乐；消遣；重建。"
+      },
+      {
+        "word": "refugee",
+        "phonetic": "/ˌrefjuˈdʒiː/",
+        "pos": "n.",
+        "meaning": "难民；避难者。"
+      },
+      {
+        "word": "reject",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "拒绝"
+      },
+      {
+        "word": "relay",
+        "phonetic": "/ˈriːleɪ/",
+        "pos": "n. / v.",
+        "meaning": "接力；中继；传达；转播。"
+      },
+      {
+        "word": "reliability",
+        "phonetic": "/rɪˌlaɪə'bɪlɪti/",
+        "pos": "n.",
+        "meaning": "可靠性"
+      },
+      {
+        "word": "remark",
+        "phonetic": "/rɪˈmɑːk/",
+        "pos": "n. / v.",
+        "meaning": "评论；谈论；注意；观察。"
+      },
+      {
+        "word": "replay",
+        "phonetic": "/ˈriːpleɪ/",
+        "pos": "v. / n.",
+        "meaning": "重放；重演；重赛；重播。"
+      },
+      {
+        "word": "reply",
+        "phonetic": "/ɹɪˈplaɪ/",
+        "pos": "n.",
+        "meaning": "n.书面或口头答复；谈话的一部分。| n.回答的东西。|v.给予书面或口头答复，尤指对问题、要求、指控或批评；回答。"
+      },
+      {
+        "word": "reproach",
+        "phonetic": "/rɪˈprəʊtʃ/",
+        "pos": "n. / v.",
+        "meaning": "责备；指责；耻辱；使丢脸。"
+      },
+      {
+        "word": "research",
+        "phonetic": "/rɪˈsɜːtʃ/",
+        "pos": "n. / v.",
+        "meaning": "研究；调查；探究。"
+      },
+      {
+        "word": "resign",
+        "phonetic": "/rɪˈzaɪn/",
+        "pos": "v.",
+        "meaning": "辞职；放弃；听从。"
+      },
+      {
+        "word": "resignation",
+        "phonetic": "/ˌrezɪɡˈneɪʃn/",
+        "pos": "n.",
+        "meaning": "辞职；辞呈；顺从；听从。"
+      },
+      {
+        "word": "reward",
+        "phonetic": "/rɪˈwɔːd/",
+        "pos": "n. / v.",
+        "meaning": "奖励；报酬；报答；奖赏。"
+      },
+      {
+        "word": "rice",
+        "phonetic": "/raɪs/",
+        "pos": "n.",
+        "meaning": "稻；米饭。"
+      },
+      {
+        "word": "rich",
+        "phonetic": "/rɪtʃ/",
+        "pos": "adj.",
+        "meaning": "富有的；丰富的；肥沃的；油腻的。"
+      },
+      {
+        "word": "rid",
+        "phonetic": "/rɪd/",
+        "pos": "v.",
+        "meaning": "使摆脱；除去；解除。"
+      },
+      {
+        "word": "ridge",
+        "phonetic": "/rɪdʒ/",
+        "pos": "n. / v.",
+        "meaning": "山脊；屋脊；分水岭；起皱。"
+      },
+      {
+        "word": "rip",
+        "phonetic": "/rɪp/",
+        "pos": "v. / n.",
+        "meaning": "撕；扯；裂开；裂口。"
+      },
+      {
+        "word": "roar",
+        "phonetic": "/rɔː/",
+        "pos": "v. / n.",
+        "meaning": "咆哮；吼叫；轰鸣；大笑。"
+      },
+      {
+        "word": "robber",
+        "phonetic": "/ˈrɒbə/",
+        "pos": "n.",
+        "meaning": "强盗；盗贼；抢劫犯。"
+      },
+      {
+        "word": "rock",
+        "phonetic": "/rɒk/",
+        "pos": "n. / v.",
+        "meaning": "岩石；摇滚乐；摇晃；摇动。"
+      },
+      {
+        "word": "role",
+        "phonetic": "/rəʊl/",
+        "pos": "n.",
+        "meaning": "角色；作用；任务。"
+      },
+      {
+        "word": "rotate",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "旋转"
+      }
+    ]
+  },
+  {
+    "letter": "S",
+    "words": [
+      {
+        "word": "sailor",
+        "phonetic": "/ˈseɪlə/",
+        "pos": "n.",
+        "meaning": "水手；海员；船员。"
+      },
+      {
+        "word": "salute",
+        "phonetic": "/səˈluːt/",
+        "pos": "v. / n.",
+        "meaning": "敬礼；致敬；欢迎；招呼。"
+      },
+      {
+        "word": "sand",
+        "phonetic": "/sænd/",
+        "pos": "n. / v.",
+        "meaning": "沙；沙子；用砂纸打磨。"
+      },
+      {
+        "word": "sandwich",
+        "phonetic": "/ˈsænwɪdʒ/",
+        "pos": "n. / v.",
+        "meaning": "三明治；夹心面包；插入；夹在中间。"
+      },
+      {
+        "word": "sarcastic",
+        "phonetic": "/sɑːˈkæstɪk/",
+        "pos": "adj.",
+        "meaning": "讽刺的；挖苦的；嘲笑的。"
+      },
+      {
+        "word": "saving",
+        "phonetic": "/ˈseɪvɪŋ/",
+        "pos": "n. / prep.",
+        "meaning": "节省；储蓄；存款；除…之外。"
+      },
+      {
+        "word": "scan",
+        "phonetic": "/skæn/",
+        "pos": "v. / n.",
+        "meaning": "扫描；浏览；细看；审视。"
+      },
+      {
+        "word": "section",
+        "phonetic": "/ˈsekʃn/",
+        "pos": "n. / v.",
+        "meaning": "部分；章节；部门；切开。"
+      },
+      {
+        "word": "self",
+        "phonetic": "/self/",
+        "pos": "n. / pron",
+        "meaning": "自己；自我；本性；私心。"
+      },
+      {
+        "word": "selfish",
+        "phonetic": "/ˈselfɪʃ/",
+        "pos": "adj.",
+        "meaning": "自私的；利己的。"
+      },
+      {
+        "word": "seminar",
+        "phonetic": "",
+        "pos": "n.",
+        "meaning": "研讨会"
+      },
+      {
+        "word": "serious",
+        "phonetic": "/ˈsɪəriəs/",
+        "pos": "adj.",
+        "meaning": "严肃的；严重的；认真的。"
+      },
+      {
+        "word": "seventy",
+        "phonetic": "/ˈsevnti/",
+        "pos": "num",
+        "meaning": "七十；七十个。"
+      },
+      {
+        "word": "shallow",
+        "phonetic": "/ˈʃæləʊ/",
+        "pos": "adj. / n. / v.",
+        "meaning": "浅的；肤浅的；浅滩；变浅。"
+      },
+      {
+        "word": "shame",
+        "phonetic": "/ʃeɪm/",
+        "pos": "n. / v.",
+        "meaning": "羞耻；羞愧；可耻的人；使丢脸。"
+      },
+      {
+        "word": "sharp",
+        "phonetic": "/ʃɑːp/",
+        "pos": "adj. / adv.",
+        "meaning": "锋利的；尖锐的；急剧的；准时地。"
+      },
+      {
+        "word": "shelter",
+        "phonetic": "/ˈʃeltə/",
+        "pos": "n. / v.",
+        "meaning": "庇护所；避难所；保护；躲避。"
+      },
+      {
+        "word": "shopping",
+        "phonetic": "/ˈʃɒpɪŋ/",
+        "pos": "n. / v.",
+        "meaning": "购物；买东西；逛商店。"
+      },
+      {
+        "word": "shrug",
+        "phonetic": "/ʃrʌɡ/",
+        "pos": "v. / n.",
+        "meaning": "耸肩；耸肩表示。"
+      },
+      {
+        "word": "shut",
+        "phonetic": "/ʃʌt/",
+        "pos": "adj.",
+        "meaning": "关闭，关闭。| adj.狭窄；受限制的。| n.关闭的行为或时间；关闭。"
+      },
+      {
+        "word": "shutter",
+        "phonetic": "/ˈʃʌtɚ/",
+        "pos": "n.",
+        "meaning": "n.关上或关闭某物的人。| n.（通常为复数）保护板，通常是木制的，放置在窗户上以阻挡光线。|v.关闭百叶窗。"
+      },
+      {
+        "word": "shy",
+        "phonetic": "/ʃaɪ/",
+        "pos": "adj. / v.",
+        "meaning": "害羞的；腼腆的；畏缩；避开。"
+      },
+      {
+        "word": "sigh",
+        "phonetic": "/saɪ/",
+        "pos": "v. / n.",
+        "meaning": "叹气；叹息；悲叹；叹气声。"
+      },
+      {
+        "word": "signal",
+        "phonetic": "signal",
+        "pos": "v. / n. / adj.",
+        "meaning": "n. 信号；(尤指铁路和公路上的)指示灯，信号灯，红绿灯；标志；预示；暗号\nv. 显示；表示；表明；标志；表达；发信号；示意；预示；发暗号\nadj. 重大的；显要的\n记忆\nsign 标记 + -al ...的"
+      },
+      {
+        "word": "silly",
+        "phonetic": "/ˈsɪli/",
+        "pos": "adj. / n.",
+        "meaning": "愚蠢的；傻的；可笑的；傻瓜。"
+      },
+      {
+        "word": "simulate",
+        "phonetic": "/ˈsɪmjuleɪt/",
+        "pos": "v.",
+        "meaning": "模拟；模仿；假装。"
+      },
+      {
+        "word": "skip",
+        "phonetic": "",
+        "pos": "vt.",
+        "meaning": "跳过"
+      },
+      {
+        "word": "slave",
+        "phonetic": "/sleɪv/",
+        "pos": "n. / v.",
+        "meaning": "奴隶；苦工；奴隶般工作。"
+      },
+      {
+        "word": "sleep",
+        "phonetic": "/sliːp/",
+        "pos": "v.",
+        "meaning": "v.在意识降低的状态下休息。| v.（指陀螺或溜溜球）绕轴旋转，没有其他可察觉的运动。"
+      },
+      {
+        "word": "slight",
+        "phonetic": "/slaɪt/",
+        "pos": "adj. / v. / n.",
+        "meaning": "轻微的；微小的；轻视；冷落。"
+      },
+      {
+        "word": "smell",
+        "phonetic": "/smel/",
+        "pos": "n. / v.",
+        "meaning": "气味；嗅觉；闻；嗅；散发气味。"
+      },
+      {
+        "word": "smoke",
+        "phonetic": "/sməʊk/",
+        "pos": "n. / v.",
+        "meaning": "烟；吸烟；冒烟；熏。"
+      },
+      {
+        "word": "solid",
+        "phonetic": "/ˈsɒlɪd/",
+        "pos": "adj. / n.",
+        "meaning": "固体的；坚固的；实心的；固体。"
+      },
+      {
+        "word": "solo",
+        "phonetic": "/ˈsoʊ.loʊ/",
+        "pos": "n.",
+        "meaning": "n.给一个表演者的一首乐曲。| n.一个人独自完成的工作或表演。|v.独唱。"
+      },
+      {
+        "word": "some",
+        "phonetic": "/sɐm/",
+        "pos": "adv",
+        "meaning": "adv.关于度量：大约，粗略。| pron.某个数字，至少两个。| pron.不确定的数量。"
+      },
+      {
+        "word": "soon",
+        "phonetic": "/suːn/",
+        "pos": "adv.",
+        "meaning": "不久；很快；早；宁愿。"
+      },
+      {
+        "word": "sort",
+        "phonetic": "",
+        "pos": "n.",
+        "meaning": "排序",
+        "definition": "排序"
+      },
+      {
+        "word": "source",
+        "phonetic": "/sɔːs/",
+        "pos": "n. / v.",
+        "meaning": "来源；根源；源头；从…获得。"
+      },
+      {
+        "word": "sovereign",
+        "phonetic": "/ˈsɒvrɪn/",
+        "pos": "n. / adj.",
+        "meaning": "n. 君主；元首；金镑(旧时英国金币，面值一英镑)\nadj. 有主权的；完全独立的；有至高无上的权力的；掌握全部权力的"
+      },
+      {
+        "word": "speculate",
+        "phonetic": "/ˈspekjuleɪt/",
+        "pos": "v.",
+        "meaning": "推测；猜测；投机。"
+      },
+      {
+        "word": "speech",
+        "phonetic": "/spiːtʃ/",
+        "pos": "n.",
+        "meaning": "演讲；讲话；言语；语言能力。"
+      },
+      {
+        "word": "sport",
+        "phonetic": "/spɔːt/",
+        "pos": "n. / v.",
+        "meaning": "运动；体育；游戏；炫耀。"
+      },
+      {
+        "word": "stadium",
+        "phonetic": "/ˈsteɪdiəm/",
+        "pos": "n.",
+        "meaning": "体育场；运动场。"
+      },
+      {
+        "word": "staff",
+        "phonetic": "/stɑːf/",
+        "pos": "n. / v.",
+        "meaning": "全体职员；工作人员；拐杖；配备员工。"
+      },
+      {
+        "word": "startle",
+        "phonetic": "/ˈstɑːt(ə)l/",
+        "pos": "n",
+        "meaning": "n.因意外的警报、惊讶或对危险的担忧而引起的突然动作或冲击。|v.感到惊恐时突然移动或兴奋；开始。|v.因突然的惊恐、惊讶或忧虑而激动；突然而不严肃地害怕；报警；令人惊讶。"
+      },
+      {
+        "word": "stereo",
+        "phonetic": "/ˈsteriəʊ/",
+        "pos": "n. / adj.",
+        "meaning": "立体声；立体声音响；立体声的。"
+      },
+      {
+        "word": "stick",
+        "phonetic": "/stɪk/",
+        "pos": "n. / v.",
+        "meaning": "棍；棒；粘贴；坚持；刺。"
+      },
+      {
+        "word": "sticky",
+        "phonetic": "/ˈstɪki/",
+        "pos": "adj.",
+        "meaning": "粘的；粘性的；闷热的。"
+      },
+      {
+        "word": "stimulate",
+        "phonetic": "/ˈstɪmjuleɪt/",
+        "pos": "v.",
+        "meaning": "刺激；激励；促进；激发。"
+      },
+      {
+        "word": "stir",
+        "phonetic": "/stɜː/",
+        "pos": "v. / n.",
+        "meaning": "搅拌；激起；移动；骚动。"
+      },
+      {
+        "word": "stoop",
+        "phonetic": "/stuːp/",
+        "pos": "v. / n.",
+        "meaning": "弯腰；俯身；屈尊；门廊。"
+      },
+      {
+        "word": "storage",
+        "phonetic": "/ˈstɔːrɪdʒ/",
+        "pos": "n.",
+        "meaning": "存储；储藏；仓库；保管费。"
+      },
+      {
+        "word": "strategic",
+        "phonetic": "/strəˈtiːdʒɪk/",
+        "pos": "adj.",
+        "meaning": "战略的；战略上的；关键的。"
+      },
+      {
+        "word": "sue",
+        "phonetic": "/suː/",
+        "pos": "v.",
+        "meaning": "起诉；控告；请求。"
+      },
+      {
+        "word": "summit",
+        "phonetic": "",
+        "pos": "n.",
+        "meaning": "山顶",
+        "definition": "山顶"
+      },
+      {
+        "word": "superiority",
+        "phonetic": "/suːˌpɪəriˈɒrəti/",
+        "pos": "n.",
+        "meaning": "优越性；优势；优越感。"
+      },
+      {
+        "word": "supplementary",
+        "phonetic": "/ˌsʌplɪˈmentri/",
+        "pos": "adj.",
+        "meaning": "补充的；追加的；增补的。"
+      },
+      {
+        "word": "support",
+        "phonetic": "/səˈpɔːt/",
+        "pos": "v. / n.",
+        "meaning": "支持；支撑；支援；拥护。"
+      },
+      {
+        "word": "surgeon",
+        "phonetic": "/ˈsɜːdʒən/",
+        "pos": "n.",
+        "meaning": "外科医生。"
+      },
+      {
+        "word": "surplus",
+        "phonetic": "/ˈsɜːpləs/",
+        "pos": "n. / adj.",
+        "meaning": "过剩；盈余；剩余的。"
+      },
+      {
+        "word": "suspend",
+        "phonetic": "/səˈspend/",
+        "pos": "v.",
+        "meaning": "悬挂；暂停；中止；推迟。"
+      },
+      {
+        "word": "suspension",
+        "phonetic": "/səˈspenʃn/",
+        "pos": "n.",
+        "meaning": "悬挂；暂停；停职；悬浮。"
+      },
+      {
+        "word": "suspicion",
+        "phonetic": "/səˈspɪʃn/",
+        "pos": "n.",
+        "meaning": "怀疑；嫌疑；疑心；一点儿。"
+      },
+      {
+        "word": "swear",
+        "phonetic": "/sweə/",
+        "pos": "v.",
+        "meaning": "发誓；宣誓；咒骂；诅咒。"
+      },
+      {
+        "word": "swell",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "肿胀"
+      }
+    ]
+  },
+  {
+    "letter": "T",
+    "words": [
+      {
+        "word": "table",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "桌子"
+      },
+      {
+        "word": "talk",
+        "phonetic": "/tɔːk/",
+        "pos": "v. / n.",
+        "meaning": "说话；交谈；谈论；演讲。"
+      },
+      {
+        "word": "tall",
+        "phonetic": "/tɔːl/",
+        "pos": "adj.",
+        "meaning": "高的；高大的；夸大的。"
+      },
+      {
+        "word": "tan",
+        "phonetic": "/tæn/",
+        "pos": "n. / adj.. / v.",
+        "meaning": "棕褐色；晒黑；鞣革；棕褐色的。"
+      },
+      {
+        "word": "tax",
+        "phonetic": "/tæks/",
+        "pos": "n. / v.",
+        "meaning": "税；税款；征税；使负重担。"
+      },
+      {
+        "word": "team",
+        "phonetic": "/tiːm/",
+        "pos": "n. / v.",
+        "meaning": "队；组；团队；协作。"
+      },
+      {
+        "word": "television",
+        "phonetic": "/ˈtelɪvɪʒn/",
+        "pos": "n.",
+        "meaning": "电视；电视机；电视广播。"
+      },
+      {
+        "word": "tell",
+        "phonetic": "/tɛl/",
+        "pos": "n",
+        "meaning": "n.一种反射性的、通常是习惯性的行为，尤其是在心理压力下的人经常试图欺骗的情况下发生的行为（如扑克游戏或警察审问），它揭示了表现出这种行为的人试图隐瞒的信息。| n.别人说的话；故事或叙述。| v.（成语之外的古语）计数、计算或列举。"
+      },
+      {
+        "word": "tentative",
+        "phonetic": "/ˈtɛntətɪv/",
+        "pos": "n",
+        "meaning": "n.审判；实验；尝试。属于或关于一个或多个审判的；尝试；实验。| adj.不确定；未来可能会发生变化。"
+      },
+      {
+        "word": "text",
+        "phonetic": "/tekst/",
+        "pos": "n. / v.",
+        "meaning": "文本；课文；正文；发短信。"
+      },
+      {
+        "word": "textbook",
+        "phonetic": "/ˈtekstbʊk/",
+        "pos": "n. / adj.",
+        "meaning": "教科书；课本；典型的；标准的。"
+      },
+      {
+        "word": "theft",
+        "phonetic": "/θeft/",
+        "pos": "n.",
+        "meaning": "盗窃；偷窃；赃物。"
+      },
+      {
+        "word": "thread",
+        "phonetic": "/θred/",
+        "pos": "n. / v.",
+        "meaning": "线；线索；思路；穿线；穿过。"
+      },
+      {
+        "word": "thrive",
+        "phonetic": "/θraɪv/",
+        "pos": "v.",
+        "meaning": "繁荣；兴旺；茁壮成长。"
+      },
+      {
+        "word": "thrumb",
+        "phonetic": "/θrʌm/",
+        "pos": "v. / n.",
+        "meaning": "用指弹奏；漫不经心地弹奏；纱线头。"
+      },
+      {
+        "word": "thumb",
+        "phonetic": "/θʌm/",
+        "pos": "n. / v.",
+        "meaning": "拇指；翻动；竖起拇指表示赞成。"
+      },
+      {
+        "word": "touch",
+        "phonetic": "/tʌtʃ/",
+        "pos": "v. / n.",
+        "meaning": "触摸；接触；感动；联系。"
+      },
+      {
+        "word": "tradition",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "传统"
+      },
+      {
+        "word": "traffic",
+        "phonetic": "",
+        "pos": "",
+        "meaning": "交通"
+      },
+      {
+        "word": "tram",
+        "phonetic": "/træm/",
+        "pos": "n. / v.",
+        "meaning": "有轨电车；煤车；乘电车。"
+      },
+      {
+        "word": "troublesome",
+        "phonetic": "/ˈtrʌblsəm/",
+        "pos": "adj.",
+        "meaning": "令人烦恼的；麻烦的；棘手的。"
+      },
+      {
+        "word": "trumpet",
+        "phonetic": "/ˈtrʌmpɪt/",
+        "pos": "n. / v.",
+        "meaning": "喇叭；小号；吹喇叭；大声宣告。"
+      },
+      {
+        "word": "tune",
+        "phonetic": "/tjuːn/",
+        "pos": "n. / v.",
+        "meaning": "曲调；曲子；调音；调整。"
+      },
+      {
+        "word": "twentieth",
+        "phonetic": "/ˈtwɛni.əθ/",
+        "pos": "n.",
+        "meaning": "n.第二十位的人或事物。| n.一个整体的二十个相等部分之一。数字二十的序数形式。"
+      },
+      {
+        "word": "two",
+        "phonetic": "/tuː/",
+        "pos": "num",
+        "meaning": "二；两个。"
+      },
+      {
+        "word": "type",
+        "phonetic": "/taɪp/",
+        "pos": "n. / v.",
+        "meaning": "类型；型号；打字；典型。"
+      },
+      {
+        "word": "typical",
+        "phonetic": "/ˈtɪpɪkl/",
+        "pos": "adj.",
+        "meaning": "典型的；有代表性的；特有的。"
+      }
+    ]
+  },
+  {
+    "letter": "U",
+    "words": [
+      {
+        "word": "unbearable",
+        "phonetic": "/ʌnˈbeərəbl/",
+        "pos": "adj.",
+        "meaning": "无法忍受的；难以承受的；不堪的。"
+      },
+      {
+        "word": "understand",
+        "phonetic": "/ˌʌndəˈstænd/",
+        "pos": "v.",
+        "meaning": "理解；懂；了解；谅解。"
+      },
+      {
+        "word": "unhappy",
+        "phonetic": "/ʌnˈhæpi/",
+        "pos": "adj.",
+        "meaning": "不快乐的；不幸的；不祥的。"
+      },
+      {
+        "word": "uphold",
+        "phonetic": "/ʌpˈhəʊld/",
+        "pos": "v.",
+        "meaning": "支持；维护；坚持；赞成。"
+      }
+    ]
+  },
+  {
+    "letter": "V",
+    "words": [
+      {
+        "word": "vague",
+        "phonetic": "/veɪɡ/",
+        "pos": "adj.",
+        "meaning": "模糊的；含糊的；不明确的。"
+      },
+      {
+        "word": "vegetation",
+        "phonetic": "/ˌvɛd͡ʒəˈteɪʃən/",
+        "pos": "n.",
+        "meaning": "n.集体种植的植物。| n.异常的疣状或纤维蛋白样生长"
+      },
+      {
+        "word": "vein",
+        "phonetic": "/veɪn/",
+        "pos": "n.",
+        "meaning": "n.将血液从毛细血管输送回心脏的血管。| n.（复数）虾的内脏。| v.用静脉或类似静脉的图案标记。"
+      },
+      {
+        "word": "verbal",
+        "phonetic": "/ˈvɜːbl/",
+        "pos": "adj.",
+        "meaning": "口头的；言语的；动词的。"
+      },
+      {
+        "word": "vibrate",
+        "phonetic": "/vaɪˈbreɪt/",
+        "pos": "v.",
+        "meaning": "振动；颤动；摇摆。"
+      },
+      {
+        "word": "viewpoint",
+        "phonetic": "/ˈvjuːpɔɪnt/",
+        "pos": "n.",
+        "meaning": "观点；看法；视角。"
+      },
+      {
+        "word": "village",
+        "phonetic": "/ˈvɪlɪdʒ/",
+        "pos": "n.",
+        "meaning": "村庄；乡村；村民。"
+      },
+      {
+        "word": "vocal",
+        "phonetic": "/ˈvəʊkl/",
+        "pos": "adj. / n.",
+        "meaning": "嗓音的；发声的；声乐作品；元音的。"
+      },
+      {
+        "word": "voice",
+        "phonetic": "voice",
+        "pos": "n. / vt.",
+        "meaning": "n. 嗓音；嗓音…的；发言权；影响；呼声；说话声；浊音；歌唱声；有…嗓音的；发表意见的权利；主动 / 被动语态\nvt. 表示，表达，吐露(感情或意见)；发浊音；发嗓音"
+      },
+      {
+        "word": "volume",
+        "phonetic": "/ˈvɒljuːm/",
+        "pos": "n.",
+        "meaning": "体积；容积；音量；卷；册。"
+      }
+    ]
+  },
+  {
+    "letter": "W",
+    "words": [
+      {
+        "word": "weakness",
+        "phonetic": "/ˈwiːknəs/",
+        "pos": "n.",
+        "meaning": "虚弱；软弱；弱点；嗜好。"
+      },
+      {
+        "word": "wednesday",
+        "phonetic": "/ˈwenzdeɪ/",
+        "pos": "n.",
+        "meaning": "星期三"
+      },
+      {
+        "word": "wheat",
+        "phonetic": "/wiːt/",
+        "pos": "n.",
+        "meaning": "小麦；小麦色。"
+      },
+      {
+        "word": "whereby",
+        "phonetic": "/weəˈbaɪ/",
+        "pos": "adv. / conj",
+        "meaning": "凭什么；由此；借以；靠那个。"
+      },
+      {
+        "word": "willing",
+        "phonetic": "/ˈwɪlɪŋ/",
+        "pos": "adj.",
+        "meaning": "愿意的；乐意的；自愿的。"
+      },
+      {
+        "word": "witness",
+        "phonetic": "/ˈwɪtnəs/",
+        "pos": "n. / v.",
+        "meaning": "目击者；证人；见证；目击。"
+      },
+      {
+        "word": "worse",
+        "phonetic": "/wɜːs/",
+        "pos": "adj",
+        "meaning": "adj.不利的；负；不好的。| adj.不合适或不合身。| adv.态度不好。"
+      },
+      {
+        "word": "writing",
+        "phonetic": "/ˈraɪtɪŋ/",
+        "pos": "n.",
+        "meaning": "书写；写作；著作；笔迹。"
+      }
+    ]
+  },
+  {
+    "letter": "X",
+    "words": [
+      {
+        "word": "x-ray",
+        "phonetic": "/ˈeks reɪ/",
+        "pos": "n. / vt.  / adj. / v.",
+        "meaning": "n. X射线；X光；X光照片；用X射线进行的临床检查\n vt. 用X射线拍摄检查\n adj. X (射)线的\n v. 用 X 射线拍摄检查"
+      }
+    ]
+  }
+]
