@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/word_store.dart';
-import '../services/avatar_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_nav_bar.dart';
 import '../widgets/secondary_scaffold.dart';
@@ -47,16 +46,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final store = context.read<WordStore>();
     setState(() => _uploadingAvatar = true);
     try {
-      // 直接打开系统相册，不做中间弹窗
-      final picked = await AvatarService.pickFromGallery(userId: store.userId);
-      if (picked == null || !mounted) return;
+      // 直接打开系统相册并上传服务器（跨端一致）
+      await store.uploadAvatarFromGallery();
+      if (!mounted) return;
       setState(() {
-        _avatar = picked;
+        _avatar = store.avatarKey;
         _avatarRev++;
       });
-      await store.updateProfile(avatar: picked);
     } catch (_) {
-      // 取消或打开失败不弹「未打开」提示
+      // 取消或失败静默
     } finally {
       if (mounted) setState(() => _uploadingAvatar = false);
     }
@@ -79,7 +77,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await context.read<WordStore>().updateProfile(
             username: username,
             nickname: nickname,
-            avatar: _avatar,
+            // 头像已由上传接口写入服务器，这里只改账号昵称
           );
       if (!mounted) return;
       _toast('资料已保存');

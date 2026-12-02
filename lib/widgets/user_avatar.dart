@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../services/api_service.dart';
 import '../services/avatar_service.dart';
 import '../theme/app_theme.dart';
 
@@ -44,7 +46,7 @@ Color? _parseHexColor(String raw) {
   return Color(v);
 }
 
-/// 统一用户头像展示（本地相册图 / 资源图 / 旧版预设 / 网络）
+/// 统一用户头像展示（服务器 URL / 资源图 / 旧版预设 / 偶发本地文件）
 class UserAvatar extends StatelessWidget {
   const UserAvatar({
     super.key,
@@ -61,21 +63,37 @@ class UserAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = avatar.trim().isEmpty ? AvatarPresets.defaultId : avatar.trim();
 
+    // 服务器相对路径 → 拼 API base
+    if (AvatarService.isRemote(a)) {
+      String url = a;
+      if (!a.startsWith('http://') && !a.startsWith('https://')) {
+        try {
+          url = context.read<ApiService>().resolveAvatarUrl(a);
+        } catch (_) {
+          url = a;
+        }
+      }
+      return ClipOval(
+        child: Image.network(
+          url,
+          key: ValueKey(url),
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => _letterFallback(context),
+        ),
+      );
+    }
+
     if (AvatarService.isLocalFile(a)) {
       return FutureBuilder<File?>(
         future: AvatarService.resolveFile(a),
         builder: (context, snap) {
           final file = snap.data;
           if (file != null) {
-            var stamp = file.path;
-            try {
-              stamp =
-                  '${file.path}:${file.lastModifiedSync().millisecondsSinceEpoch}';
-            } catch (_) {}
             return ClipOval(
               child: Image.file(
                 file,
-                key: ValueKey(stamp),
                 width: size,
                 height: size,
                 fit: BoxFit.cover,
@@ -113,18 +131,6 @@ class UserAvatar extends StatelessWidget {
           _presetIcon(iconName),
           size: size * 0.48,
           color: Colors.white,
-        ),
-      );
-    }
-
-    if (a.startsWith('http://') || a.startsWith('https://')) {
-      return ClipOval(
-        child: Image.network(
-          a,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => _letterFallback(context),
         ),
       );
     }

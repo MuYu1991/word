@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/word_store.dart';
-import '../services/avatar_service.dart';
 import '../services/quote_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/quotes.dart';
@@ -31,12 +30,10 @@ class _MineScreenState extends State<MineScreen> {
     if (!store.loggedIn) return;
     setState(() => _uploadingAvatar = true);
     try {
-      // 直接打开系统相册，无中间弹窗
-      final picked = await AvatarService.pickFromGallery(userId: store.userId);
-      if (picked == null || !mounted) return;
-      await store.updateProfile(avatar: picked);
+      // 直接打开系统相册并上传服务器（跨端一致）
+      await store.uploadAvatarFromGallery();
     } catch (_) {
-      // 不弹「未打开」类提示，取消/失败均静默
+      // 取消/失败静默
     } finally {
       if (mounted) setState(() => _uploadingAvatar = false);
     }

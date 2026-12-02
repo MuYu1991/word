@@ -2,50 +2,28 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
-/// 本地头像：相册选取后落到应用文档目录，库里存 `file:avatars/{id}.jpg`
+import 'api_service.dart';
+
+/// 头像：相册选取后上传到服务器，库里存 `/avatars/{id}.jpg?t=…`（安卓/iOS 共用）
 class AvatarService {
   AvatarService._();
 
-  static const prefix = 'file:';
   static final _picker = ImagePicker();
 
-  static bool isLocalFile(String avatar) =>
-      avatar.trim().startsWith(prefix) ||
-      avatar.trim().startsWith('/') ||
-      RegExp(r'^[A-Za-z]:[\\/]').hasMatch(avatar.trim());
-
-  static String relativeKey(int userId) => 'file:avatars/$userId.jpg';
-
-  static Future<Directory> _avatarsDir() async {
-    final root = await getApplicationDocumentsDirectory();
-    final dir = Directory(p.join(root.path, 'avatars'));
-    if (!await dir.exists()) {
-      await dir.create(recursive: true);
-    }
-    return dir;
+  static bool isRemote(String avatar) {
+    final a = avatar.trim();
+    return a.startsWith('http://') ||
+        a.startsWith('https://') ||
+        a.startsWith('/avatars/') ||
+        a.startsWith('avatars/');
   }
 
-  /// 解析本地头像文件；不存在则返回 null
-  static Future<File?> resolveFile(String avatar) async {
+  static bool isLocalFile(String avatar) {
     final a = avatar.trim();
-    if (a.isEmpty) return null;
-
-    if (a.startsWith(prefix)) {
-      final rel = a.substring(prefix.length).replaceAll('\\', '/');
-      if (rel.isEmpty) return null;
-      final root = await getApplicationDocumentsDirectory();
-      final file = File(p.join(root.path, rel));
-      return await file.exists() ? file : null;
-    }
-
-    if (a.startsWith('/') || RegExp(r'^[A-Za-z]:[\\/]').hasMatch(a)) {
-      final file = File(a);
-      return await file.exists() ? file : null;
-    }
-    return null;
+    return a.startsWith('file:') ||
+        a.startsWith('/') && !a.startsWith('/avatars/') ||
+        RegExp(r'^[A-Za-z]:[\\/]').hasMatch(a);
   }
 
   static String _friendlyPickerError(Object e) {
@@ -72,8 +50,11 @@ class AvatarService {
     return s.isEmpty ? '选择图片失败' : s;
   }
 
-  /// 从相册选图并保存为该用户头像，返回库字段值
-  static Future<String?> pickFromGallery({required int userId}) async {
+  /// 选图并上传服务器，返回库字段 avatar（相对路径 `/avatars/…`）
+  static Future<String?> pickAndUpload({
+    required int userId,
+    required ApiService api,
+  }) async {
     late final XFile? x;
     try {
       x = await _picker.pickImage(
@@ -90,11 +71,44 @@ class AvatarService {
     }
     if (x == null) return null;
 
-    final dir = await _avatarsDir();
-    final dest = File(p.join(dir.path, '$userId.jpg'));
-    await File(x.path).copy(dest.path);
-    // 触达文件时间，便于 Image.file 刷新
-    await dest.setLastModified(DateTime.now());
-    return relativeKey(userId);
+    final bytes = await x.readAsBytes();
+    if (bytes.isEmpty) throw Exception('图片读取失败');
+
+    final mime = (x.mimeType ?? '').toLowerCase().contains('png')
+        ? 'image/png'
+        : 'image/jpeg';
+
+    final res = await api.uploadAvatar(
+      userId: userId,
+      bytes: bytes,
+      mime: mime,
+    );
+    final user = res['user'];
+    if (user is Map && user['avatar'] != null) {
+      return '${user['avatar']}'.trim();
+    }
+    final avatar = '${res['avatar'] ?? ''}'.trim();
+    if (avatar.isEmpty) throw Exception('上传头像失败');
+    return avatar;
+  }
+
+  /// 兼容旧版本机 file: 路径（仅本机可显示）
+  static Future<File?> resolveFile(String avatar) async {
+    final a = avatar.trim();
+    if (a.startsWith('file:')) {
+      final rel = a.substring(5).replaceAll('\\', '/');
+      if (rel.isEmpty) return null;
+      // 旧逻辑：相对应用文档目录；现已改为服务器，仅尽量兼容
+      return null;
+    }
+    if (a.startsWith('/') && !a.startsWith('/avatars/')) {
+      final file = File(a);
+      return await file.exists() ? file : null;
+    }
+    if (RegExp(r'^[A-Za-z]:[\\/]').hasMatch(a)) {
+      final file = File(a);
+      return await file.exists() ? file : null;
+    }
+    return null;
   }
 }

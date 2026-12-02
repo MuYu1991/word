@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/word.dart';
 import '../services/api_service.dart';
+import '../services/avatar_service.dart';
 import '../services/quiz_picker.dart';
 import '../utils/normalize.dart';
 
@@ -210,7 +211,9 @@ class WordStore extends ChangeNotifier {
       try {
         final u = await api.fetchUser(userId: wrongUserId);
         if ((u['userId'] as num?)?.toInt() == wrongUserId) {
-          user = u;
+          user = Map<String, dynamic>.from(u);
+          user['userId'] = wrongUserId;
+          await _persistSession();
         }
       } catch (_) {}
     } catch (e) {
@@ -279,6 +282,23 @@ class WordStore extends ChangeNotifier {
       user = Map<String, dynamic>.from(u);
       user['userId'] = userId;
     }
+    await _persistSession();
+    notifyListeners();
+  }
+
+  /// 相册选图并上传到服务器（安卓 / iOS 同一 URL）
+  Future<void> uploadAvatarFromGallery() async {
+    if (!loggedIn) throw Exception('未登录');
+    final avatar = await AvatarService.pickAndUpload(
+      userId: userId,
+      api: api,
+    );
+    if (avatar == null) return;
+    user = {
+      ...user,
+      'avatar': avatar,
+      'userId': userId,
+    };
     await _persistSession();
     notifyListeners();
   }

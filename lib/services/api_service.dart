@@ -177,6 +177,37 @@ class ApiService {
     throw Exception('保存资料失败');
   }
 
+  /// 上传头像到服务器（跨端共用同一 URL）
+  Future<Map<String, dynamic>> uploadAvatar({
+    required int userId,
+    required List<int> bytes,
+    String mime = 'image/jpeg',
+  }) async {
+    final b64 = base64Encode(bytes);
+    final data = await _request(
+      '/api/user/avatar',
+      method: 'POST',
+      body: {
+        'userId': userId,
+        'imageBase64': b64,
+        'mime': mime,
+      },
+      timeout: const Duration(seconds: 45),
+    );
+    if (data is Map) return Map<String, dynamic>.from(data);
+    throw Exception('上传头像失败');
+  }
+
+  /// 把库里的相对头像路径拼成可访问 URL
+  String resolveAvatarUrl(String avatar) {
+    final a = avatar.trim();
+    if (a.isEmpty) return a;
+    if (a.startsWith('http://') || a.startsWith('https://')) return a;
+    if (a.startsWith('/')) return '$_base$a';
+    if (a.startsWith('avatars/')) return '$_base/$a';
+    return a;
+  }
+
   Future<Map<String, dynamic>> changePassword({
     required int userId,
     required String oldPassword,
