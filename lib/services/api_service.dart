@@ -54,12 +54,16 @@ class ApiService {
       throw Exception('Unsupported method $method');
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
+      Object? parsedError;
       try {
         final err = jsonDecode(res.body);
         if (err is Map && err['error'] != null) {
-          throw Exception('${err['error']}');
+          parsedError = err['error'];
         }
       } catch (_) {}
+      if (parsedError != null) {
+        throw Exception('$parsedError');
+      }
       throw Exception('HTTP ${res.statusCode}');
     }
     if (res.body.isEmpty) return null;
@@ -126,26 +130,19 @@ class ApiService {
   }
 
   Future<Map<String, dynamic>> login({
-    int userId = defaultUserId,
-    String? username,
+    required String username,
+    required String password,
   }) async {
     final data = await _request(
       '/api/login',
       method: 'POST',
       body: {
-        'userId': userId,
-        if (username != null) 'username': username,
+        'username': username.trim(),
+        'password': password,
       },
     );
     if (data is Map) return Map<String, dynamic>.from(data);
-    return {
-      'ok': true,
-      'user': {
-        'userId': userId,
-        'nickname': 'MU',
-        'avatar': 'assets/img/user.png',
-      },
-    };
+    throw Exception('登录失败');
   }
 
   Future<Map<String, dynamic>> fetchUser({
@@ -158,6 +155,44 @@ class ApiService {
       'nickname': 'MU',
       'avatar': 'assets/img/user.png',
     };
+  }
+
+  Future<Map<String, dynamic>> updateProfile({
+    required int userId,
+    String? username,
+    String? nickname,
+    String? avatar,
+  }) async {
+    final data = await _request(
+      '/api/user',
+      method: 'POST',
+      body: {
+        'userId': userId,
+        if (username != null) 'username': username,
+        if (nickname != null) 'nickname': nickname,
+        if (avatar != null) 'avatar': avatar,
+      },
+    );
+    if (data is Map) return Map<String, dynamic>.from(data);
+    throw Exception('保存资料失败');
+  }
+
+  Future<Map<String, dynamic>> changePassword({
+    required int userId,
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    final data = await _request(
+      '/api/user/password',
+      method: 'POST',
+      body: {
+        'userId': userId,
+        'oldPassword': oldPassword,
+        'newPassword': newPassword,
+      },
+    );
+    if (data is Map) return Map<String, dynamic>.from(data);
+    throw Exception('修改密码失败');
   }
 
   Future<Map<String, dynamic>> fetchBlockedWords({

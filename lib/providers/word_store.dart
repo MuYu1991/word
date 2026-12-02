@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,7 @@ const _dailyStatsKey = 'word_daily_stats_v1';
 const _deletedKey = 'word_deleted_v1';
 const _checkInSuccessShownKey = 'word_checkin_success_shown_v1';
 const _checkInRemindShownKey = 'word_checkin_remind_shown_v1';
+const _authSessionKey = 'word_auth_session_v1';
 /// 错词本：连续答对这么多次才移出
 const wrongClearStreak = 5;
 
@@ -25,8 +27,13 @@ class WordStore extends ChangeNotifier {
 
   final ApiService api;
 
-  /// 暂无登录，错词本全部记到服务器 userId=1
-  static const wrongUserId = ApiService.defaultUserId;
+  /// 当前登录用户；未登录为 0
+  int userId = 0;
+
+  /// 兼容旧调用名：错词本 / 打卡 / 屏蔽所用 userId
+  int get wrongUserId => userId;
+
+  bool get loggedIn => userId > 0 && (authToken?.isNotEmpty ?? false);
 
   List<LetterCategory> categories = [];
   Map<String, WrongMeta> wrongMap = {};
@@ -34,13 +41,13 @@ class WordStore extends ChangeNotifier {
   Map<String, dynamic> dailyStats = {};
   Map<String, int> deletedMap = {};
   List<String> quizRecent = [];
-  /// 服务器打卡日（userId=1），不落本地
+  /// 服务器打卡日，不落本地
   final Set<String> checkInDays = {};
   /// 屏蔽词：word -> {days, blockedAt, unblockAt, active}
   Map<String, Map<String, dynamic>> blockedMap = {};
   Map<String, dynamic> user = {
-    'userId': wrongUserId,
-    'nickname': 'MU',
+    'userId': 0,
+    'nickname': '',
     'avatar': 'assets/img/user.png',
   };
   String? authToken;
@@ -77,19 +84,21 @@ class WordStore extends ChangeNotifier {
 
   String get nickname => '${user['nickname'] ?? 'MU'}';
 
+  String get avatarKey {
+    final a = '${user['avatar'] ?? ''}'.trim();
+    return a.isEmpty ? 'assets/img/user.png' : a;
+  }
+
   String get avatarAsset {
-    final a = '${user['avatar'] ?? ''}';
+    final a = avatarKey;
     if (a.startsWith('assets/')) return a;
     return 'assets/img/user.png';
   }
 
   Future<void> init() async {
     await api.load();
-    // 默认登录 userId=1（暂无注册页）
-    try {
-      await loginDefault();
-    } catch (_) {}
     final prefs = await SharedPreferences.getInstance();
+    await _restoreSession(prefs);
     final local = prefs.getString(_dataKey);
     if (local != null && local.isNotEmpty) {
       categories = normalizeCategories(jsonDecode(local));
@@ -110,11 +119,57 @@ class WordStore extends ChangeNotifier {
     _checkInRemindShownDay = prefs.getString(_checkInRemindShownKey) ?? '';
     ready = true;
     notifyListeners();
-    // 后台拉远端，不阻塞首屏
-    syncFromRemote();
+    // 已登录再后台拉远端，不阻塞首屏
+    if (loggedIn) {
+      syncFromRemote();
+    }
+  }
+
+  Future<void> _restoreSession(SharedPreferences prefs) async {
+    final raw = prefs.getString(_authSessionKey);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final map = jsonDecode(raw);
+      if (map is! Map) return;
+      final uid = (map['userId'] as num?)?.toInt() ?? 0;
+      final token = '${map['token'] ?? ''}'.trim();
+      if (uid <= 0 || token.isEmpty) return;
+      userId = uid;
+      authToken = token;
+      final u = map['user'];
+      if (u is Map) {
+        user = Map<String, dynamic>.from(u);
+        user['userId'] = uid;
+      } else {
+        user = {
+          'userId': uid,
+          'nickname': 'MU',
+          'avatar': 'assets/img/user.png',
+        };
+      }
+    } catch (_) {
+      await prefs.remove(_authSessionKey);
+    }
+  }
+
+  Future<void> _persistSession() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!loggedIn) {
+      await prefs.remove(_authSessionKey);
+      return;
+    }
+    await prefs.setString(
+      _authSessionKey,
+      jsonEncode({
+        'userId': userId,
+        'token': authToken,
+        'user': user,
+      }),
+    );
   }
 
   Future<void> syncFromRemote() async {
+    if (!loggedIn) return;
     if (syncing) return;
     syncing = true;
     lastError = null;
@@ -166,14 +221,78 @@ class WordStore extends ChangeNotifier {
     }
   }
 
-  Future<void> loginDefault() async {
-    final res = await api.login(userId: wrongUserId);
-    authToken = '${res['token'] ?? ''}';
+  Future<void> loginWithPassword({
+    required String username,
+    required String password,
+  }) async {
+    final res = await api.login(username: username, password: password);
+    final u = res['user'];
+    if (u is! Map) {
+      throw Exception('登录返回异常');
+    }
+    final uid = (u['userId'] as num?)?.toInt() ?? 0;
+    final token = '${res['token'] ?? ''}'.trim();
+    if (uid <= 0 || token.isEmpty) {
+      throw Exception('登录失败');
+    }
+    userId = uid;
+    authToken = token;
+    user = Map<String, dynamic>.from(u);
+    user['userId'] = uid;
+    await _persistSession();
+    notifyListeners();
+    // 登录后拉远端
+    unawaited(syncFromRemote());
+  }
+
+  Future<void> logout() async {
+    userId = 0;
+    authToken = null;
+    user = {
+      'userId': 0,
+      'nickname': '',
+      'avatar': 'assets/img/user.png',
+    };
+    checkInDays.clear();
+    blockedMap = {};
+    checkInsReady = false;
+    await _persistSession();
+    notifyListeners();
+  }
+
+  String get username => '${user['username'] ?? ''}';
+
+  Future<void> updateProfile({
+    String? username,
+    String? nickname,
+    String? avatar,
+  }) async {
+    if (!loggedIn) throw Exception('未登录');
+    final res = await api.updateProfile(
+      userId: userId,
+      username: username,
+      nickname: nickname,
+      avatar: avatar,
+    );
     final u = res['user'];
     if (u is Map) {
       user = Map<String, dynamic>.from(u);
+      user['userId'] = userId;
     }
+    await _persistSession();
     notifyListeners();
+  }
+
+  Future<void> changePassword({
+    required String oldPassword,
+    required String newPassword,
+  }) async {
+    if (!loggedIn) throw Exception('未登录');
+    await api.changePassword(
+      userId: userId,
+      oldPassword: oldPassword,
+      newPassword: newPassword,
+    );
   }
 
   Future<void> _syncBlockedFromServer() async {

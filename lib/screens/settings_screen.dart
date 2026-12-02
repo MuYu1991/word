@@ -176,6 +176,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          _LogoutButton(
+            onTap: () async {
+              final ok = await _confirmLogout(context);
+              if (ok != true || !context.mounted) return;
+              await store.logout();
+              if (!context.mounted) return;
+              // 清掉设置等二级路由，露出根上的登录页
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            },
+          ),
           const SizedBox(height: 20),
           Text(
             '本地缓存与 UniApp 不共享；抽记/排行通过同一 API 合并同步。\n键名：word_categories_v1 / word_daily_stats_v1',
@@ -200,6 +211,171 @@ class _SettingsScreenState extends State<SettingsScreen> {
         border: Border.all(color: AppColors.border(context)),
       ),
       child: child,
+    );
+  }
+
+  Future<bool?> _confirmLogout(BuildContext context) {
+    final dark = AppColors.isDark(context);
+    final primary = AppColors.primaryOf(context);
+    final confirmBg = dark ? AppColors.darkChip : AppColors.lightChip;
+    final confirmBorder = primary.withValues(alpha: dark ? 0.55 : 0.35);
+    final cancelBg = dark
+        ? Colors.white.withValues(alpha: 0.06)
+        : AppColors.surface(context);
+    final cancelBorder = AppColors.border(context);
+
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surface(ctx),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: AppColors.border(ctx)),
+        ),
+        titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+        contentPadding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        title: Text(
+          '退出登录',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: AppColors.text(ctx),
+          ),
+        ),
+        content: Text(
+          '确定退出当前账号吗？',
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.45,
+            color: AppColors.text2(ctx),
+          ),
+        ),
+        // 单行按钮：整行作为 actions 唯一子项，避免 OverflowBar 折行
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: _DialogOutlineButton(
+                  label: '取消',
+                  foreground: AppColors.text2(ctx),
+                  background: cancelBg,
+                  border: cancelBorder,
+                  onTap: () => Navigator.pop(ctx, false),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _DialogOutlineButton(
+                  label: '退出',
+                  foreground: primary,
+                  background: confirmBg,
+                  border: confirmBorder,
+                  bold: true,
+                  onTap: () => Navigator.pop(ctx, true),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DialogOutlineButton extends StatelessWidget {
+  const _DialogOutlineButton({
+    required this.label,
+    required this.foreground,
+    required this.background,
+    required this.border,
+    required this.onTap,
+    this.bold = false,
+  });
+
+  final String label;
+  final Color foreground;
+  final Color background;
+  final Color border;
+  final VoidCallback onTap;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: double.infinity,
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: border),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: foreground,
+              fontSize: 14,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LogoutButton extends StatelessWidget {
+  const _LogoutButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = AppColors.isDark(context);
+    final primary = AppColors.primaryOf(context);
+    final bg = dark ? AppColors.darkChip : AppColors.lightChip;
+    final border = primary.withValues(alpha: dark ? 0.55 : 0.35);
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: border),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.logout_rounded,
+                size: 20,
+                color: primary,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '退出登录',
+                style: TextStyle(
+                  color: primary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

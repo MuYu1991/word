@@ -2,17 +2,49 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/word_store.dart';
+import '../services/avatar_service.dart';
 import '../services/quote_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/quotes.dart';
+import '../widgets/user_avatar.dart';
 import 'blocked_screen.dart';
 import 'history_screen.dart';
+import 'profile_screen.dart';
+import 'settings_screen.dart';
 import 'today_added_screen.dart';
 import 'wrongbook_screen.dart';
 
 /// 「我的」页（原排行页）
-class MineScreen extends StatelessWidget {
+class MineScreen extends StatefulWidget {
   const MineScreen({super.key});
+
+  @override
+  State<MineScreen> createState() => _MineScreenState();
+}
+
+class _MineScreenState extends State<MineScreen> {
+  bool _uploadingAvatar = false;
+
+  Future<void> _changeAvatar() async {
+    if (_uploadingAvatar) return;
+    final store = context.read<WordStore>();
+    if (!store.loggedIn) return;
+    setState(() => _uploadingAvatar = true);
+    try {
+      // 直接打开系统相册，无中间弹窗
+      final picked = await AvatarService.pickFromGallery(userId: store.userId);
+      if (picked == null || !mounted) return;
+      await store.updateProfile(avatar: picked);
+    } catch (_) {
+      // 不弹「未打开」类提示，取消/失败均静默
+    } finally {
+      if (mounted) setState(() => _uploadingAvatar = false);
+    }
+  }
+
+  void _go(Widget page) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,68 +58,123 @@ class MineScreen extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 顶栏固定：头像 + 昵称 + 日期金句
+        // 顶栏固定：头像直接换图；昵称进资料页
         Padding(
           padding: EdgeInsets.fromLTRB(16, top + 10, 16, 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              ClipOval(
-                child: Image.asset(
-                  store.avatarAsset,
-                  width: 52,
-                  height: 52,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    width: 52,
-                    height: 52,
-                    color: AppColors.chip(context),
-                    alignment: Alignment.center,
-                    child: Text(
-                      store.nickname.isNotEmpty
-                          ? store.nickname.substring(0, 1)
-                          : 'M',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primaryOf(context),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: _uploadingAvatar ? null : _changeAvatar,
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      UserAvatar(
+                        key: ValueKey(
+                          '${store.avatarKey}#$_uploadingAvatar',
+                        ),
+                        avatar: store.avatarKey,
+                        size: 52,
+                        fallbackLetter: store.nickname,
                       ),
-                    ),
+                      if (_uploadingAvatar)
+                        Positioned.fill(
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        Container(
+                          width: 18,
+                          height: 18,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryOf(context),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.bg(context),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.photo_camera_rounded,
+                            size: 10,
+                            color: Colors.white,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          store.nickname,
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.text(context),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => _go(const ProfileScreen()),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  store.nickname.isEmpty
+                                      ? '未命名'
+                                      : store.nickname,
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.text(context),
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right_rounded,
+                                size: 20,
+                                color: AppColors.text3(context),
+                              ),
+                            ],
                           ),
-                        ),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 20,
-                          color: AppColors.text3(context),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${todayLabel()} · $quote',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.text3(context),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${todayLabel()} · $quote',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.text3(context),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: '设置',
+                onPressed: () => _go(const SettingsScreen()),
+                icon: Icon(
+                  Icons.settings_outlined,
+                  color: AppColors.text2(context),
                 ),
               ),
             ],
@@ -117,8 +204,7 @@ class MineScreen extends StatelessWidget {
                             subtitle: store.wrongCount > 0
                                 ? '${store.wrongCount} 个待加强，可单独加强抽记'
                                 : '暂无待加强错词',
-                            onTap: () =>
-                                _go(context, const WrongbookScreen()),
+                            onTap: () => _go(const WrongbookScreen()),
                           ),
                           const SizedBox(height: 8),
                           _MenuCard(
@@ -127,8 +213,7 @@ class MineScreen extends StatelessWidget {
                             subtitle: store.blockedActiveCount > 0
                                 ? '${store.blockedActiveCount} 个生效中，可手动解除'
                                 : '屏蔽不想复习的单词',
-                            onTap: () =>
-                                _go(context, const BlockedScreen()),
+                            onTap: () => _go(const BlockedScreen()),
                           ),
                           const SizedBox(height: 8),
                           _MenuCard(
@@ -138,7 +223,6 @@ class MineScreen extends StatelessWidget {
                                 ? '今天还没有练习记录'
                                 : '今日已练 ${practiced.length} 个词',
                             onTap: () => _go(
-                              context,
                               const HistoryScreen(initialTab: 'practice'),
                             ),
                           ),
@@ -149,11 +233,9 @@ class MineScreen extends StatelessWidget {
                             subtitle: added.isEmpty
                                 ? '今天还没有新增单词'
                                 : '今日新增 ${added.length} 个，点进查看',
-                            trailing: added.isEmpty
-                                ? null
-                                : '${added.length}',
-                            onTap: () =>
-                                _go(context, const TodayAddedScreen()),
+                            trailing:
+                                added.isEmpty ? null : '${added.length}',
+                            onTap: () => _go(const TodayAddedScreen()),
                           ),
                         ],
                       ),
@@ -163,10 +245,6 @@ class MineScreen extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  void _go(BuildContext context, Widget page) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
   }
 }
 

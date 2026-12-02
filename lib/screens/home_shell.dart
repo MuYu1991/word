@@ -50,6 +50,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   Future<void> _maybeRemindCheckIn() async {
     if (_remindOpen || !mounted) return;
+    // 我的 Tab / 个人资料等子页：不弹「今日还未打卡」
+    if (_index == 2) return;
     final store = context.read<WordStore>();
     // 等本地词库 ready；打卡状态另拉服务器，避免空 checkInDays 误判未打卡
     if (!store.ready) {
@@ -69,11 +71,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     _remindOpen = true;
     try {
       await store.refreshCheckInsForRemind();
-      if (!mounted) return;
+      if (!mounted || _index == 2) return;
       if (!store.shouldShowCheckInRemind) return;
       await Future<void>.delayed(const Duration(milliseconds: 320));
-      if (!mounted) return;
+      if (!mounted || _index == 2) return;
       if (!store.shouldShowCheckInRemind) return;
+      // 任意二级页（含个人资料/设置）盖住时也不弹
+      final route = ModalRoute.of(context);
+      if (route != null && !route.isCurrent) return;
       await showCheckInDialog(
         context,
         checkedIn: false,

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import 'providers/word_store.dart';
 import 'screens/home_shell.dart';
+import 'screens/login_screen.dart';
 import 'services/api_service.dart';
 import 'services/audio_service.dart';
 import 'services/quote_service.dart';
@@ -92,6 +93,7 @@ class WordApp extends StatefulWidget {
 
 class _WordAppState extends State<WordApp> with WidgetsBindingObserver {
   bool _showSplash = true;
+  bool? _wasLoggedIn;
 
   @override
   void initState() {
@@ -109,7 +111,21 @@ class _WordAppState extends State<WordApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
-      context.read<WordStore>().syncFromRemote();
+      final store = context.read<WordStore>();
+      if (store.loggedIn) store.syncFromRemote();
+    }
+  }
+
+  void _clearStackIfLoggedOut(BuildContext context, WordStore store) {
+    final was = _wasLoggedIn;
+    _wasLoggedIn = store.loggedIn;
+    if (was == true && !store.loggedIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final nav = Navigator.maybeOf(context);
+        if (nav != null && nav.canPop()) {
+          nav.popUntil((route) => route.isFirst);
+        }
+      });
     }
   }
 
@@ -167,13 +183,23 @@ class _WordAppState extends State<WordApp> with WidgetsBindingObserver {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: Stack(
-        fit: StackFit.expand,
-        children: [
-          // 主界面始终在下层，去掉 splash 时不会整树重建闪白
-          const HomeShell(),
-          if (_showSplash) const _StartSplash(),
-        ],
+      home: Consumer<WordStore>(
+        builder: (context, store, _) {
+          _clearStackIfLoggedOut(context, store);
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              // 主界面 / 登录页在下层，去掉 splash 时不整树闪白
+              if (store.ready && store.loggedIn)
+                const HomeShell()
+              else if (store.ready)
+                const LoginScreen()
+              else
+                const ColoredBox(color: Color(0xFFFFFFFF)),
+              if (_showSplash) const _StartSplash(),
+            ],
+          );
+        },
       ),
     );
   }

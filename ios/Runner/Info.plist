@@ -70,5 +70,9 @@
 		<true/>
 		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>用于选择并设置个人头像</string>
+		<key>NSPhotoLibraryAddUsageDescription</key>
+		<string>用于保存个人头像相关图片</string>
 	</dict>
 </plist>

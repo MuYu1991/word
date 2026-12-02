@@ -110,7 +110,8 @@ class SecondaryScaffold extends StatelessWidget {
                               borderRadius: radius,
                               border: Border.all(color: border),
                             ),
-                            child: body,
+                            // 强制吃满卡片高度，避免 ListView 在部分机型上高度为 0
+                            child: SizedBox.expand(child: body),
                           ),
                         ),
                       ),

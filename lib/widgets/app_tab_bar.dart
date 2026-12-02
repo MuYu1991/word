@@ -108,9 +108,28 @@ class AppTabBar extends StatelessWidget {
                   children: List.generate(_tabs.length, (i) {
                     final t = _tabs[i];
                     final on = i == index;
-                    final icon = on
-                        ? (dark ? t.activeDark : t.active)
-                        : t.icon;
+                    // 深色：激活白 / 未激活 #707070；浅色沿用原资源色
+                    final iconAsset = dark
+                        ? t.icon
+                        : (on ? t.active : t.icon);
+                    final labelColor = dark
+                        ? (on ? Colors.white : const Color(0xFF707070))
+                        : (on
+                            ? AppColors.primaryOf(context)
+                            : AppColors.text3(context));
+                    final Widget iconWidget = dark
+                        ? ColorFiltered(
+                            colorFilter: ColorFilter.mode(
+                              labelColor,
+                              BlendMode.srcIn,
+                            ),
+                            child: Image.asset(
+                              iconAsset,
+                              width: 25,
+                              height: 25,
+                            ),
+                          )
+                        : Image.asset(iconAsset, width: 25, height: 25);
                     return Expanded(
                       child: InkWell(
                         onTap: () => onChanged(i),
@@ -124,26 +143,24 @@ class AppTabBar extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: on
-                                  ? AppColors.primaryOf(context).withValues(
-                                      alpha: dark ? 0.22 : 0.12,
-                                    )
+                                  ? (dark
+                                      ? Colors.white.withValues(alpha: 0.10)
+                                      : AppColors.primaryOf(context)
+                                          .withValues(alpha: 0.12))
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Image.asset(icon, width: 25, height: 25),
+                                iconWidget,
                                 Text(
                                   t.label,
                                   style: TextStyle(
                                     fontSize: 11,
-                                    fontWeight: on ? FontWeight.w700 : FontWeight.w500,
-                                    color: on
-                                        ? AppColors.primaryOf(context)
-                                        : (dark
-                                            ? Colors.white70
-                                            : AppColors.text3(context)),
+                                    fontWeight:
+                                        on ? FontWeight.w700 : FontWeight.w500,
+                                    color: labelColor,
                                   ),
                                 ),
                               ],
