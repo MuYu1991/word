@@ -5,6 +5,7 @@ import '../providers/word_store.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_nav_bar.dart';
+import '../widgets/center_toast.dart';
 import '../widgets/secondary_scaffold.dart';
 import '../widgets/uni_buttons.dart';
 
@@ -80,9 +81,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onTap: () async {
                           await context.read<ApiService>().setBase(_api.text);
                           if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('已保存 API 地址')),
-                          );
+                          showCenterToast(context, message: '已保存 API 地址');
                         },
                       ),
                     ),
@@ -142,14 +141,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       : () async {
                           await store.syncFromRemote();
                           if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                store.lastError == null
-                                    ? '同步完成'
-                                    : '同步失败: ${store.lastError}',
-                              ),
-                            ),
+                          showCenterToast(
+                            context,
+                            message: store.lastError == null
+                                ? '同步完成'
+                                : '同步失败: ${store.lastError}',
                           );
                         },
                 ),
@@ -162,14 +158,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     try {
                       await store.saveToRemote();
                       if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('上传成功')),
-                      );
+                      showCenterToast(context, message: '上传成功');
                     } catch (e) {
                       if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('上传失败: $e')),
-                      );
+                      showCenterToast(context, message: '上传失败: $e');
                     }
                   },
                 ),

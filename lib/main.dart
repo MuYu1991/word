@@ -163,12 +163,15 @@ class _WordAppState extends State<WordApp> with WidgetsBindingObserver {
     return MaterialApp(
       title: '抽记',
       debugShowCheckedModeBanner: false,
-      // 长按菜单「粘贴/复制/全选」等走 Material 中文文案
+      // 强制中文：粘贴/复制/全选等系统文案
       locale: const Locale('zh', 'CN'),
       supportedLocales: const [
         Locale('zh', 'CN'),
-        Locale('en', 'US'),
       ],
+      localeResolutionCallback: (locale, supported) =>
+          const Locale('zh', 'CN'),
+      localeListResolutionCallback: (locales, supported) =>
+          const Locale('zh', 'CN'),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

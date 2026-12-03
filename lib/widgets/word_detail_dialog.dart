@@ -84,9 +84,7 @@ class _WordDetailDialogState extends State<_WordDetailDialog> {
       await context.read<AudioService>().playUrl(url, playKey: playKey);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('发音播放失败')),
-      );
+      showCenterToast(context, message: '发音播放失败');
     }
   }
 
@@ -102,9 +100,7 @@ class _WordDetailDialogState extends State<_WordDetailDialog> {
           );
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('例句播放失败')),
-      );
+      showCenterToast(context, message: '例句播放失败');
     }
   }
 
@@ -177,9 +173,7 @@ class _WordDetailDialogState extends State<_WordDetailDialog> {
                                       .playWord(widget.word.word);
                                 } catch (_) {
                                   if (!context.mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('发音播放失败')),
-                                  );
+                                  showCenterToast(context, message: '发音播放失败');
                                 }
                               }
                             },

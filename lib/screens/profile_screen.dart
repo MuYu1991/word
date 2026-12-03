@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/word_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_nav_bar.dart';
+import '../widgets/center_toast.dart';
 import '../widgets/secondary_scaffold.dart';
 import '../widgets/uni_buttons.dart';
 import '../widgets/user_avatar.dart';
@@ -90,7 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _toast(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    showCenterToast(context, message: msg);
   }
 
   String _cleanError(Object e) {

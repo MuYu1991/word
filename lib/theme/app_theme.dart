@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -55,6 +56,15 @@ class AppColors {
   static Color primaryOf(BuildContext c) => isDark(c) ? darkPrimary : primary;
 }
 
+/// 二级页：右滑/返回用水平平移，不用 Material3 默认缩小缩放
+const _slidePageTransitions = PageTransitionsTheme(
+  builders: {
+    TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+    TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+  },
+);
+
 ThemeData buildLightTheme() {
   final base = ThemeData(
     useMaterial3: true,
@@ -67,6 +77,7 @@ ThemeData buildLightTheme() {
     scaffoldBackgroundColor: AppColors.lightBg,
   );
   return base.copyWith(
+    pageTransitionsTheme: _slidePageTransitions,
     textTheme: GoogleFonts.notoSansScTextTheme(base.textTheme).apply(
       bodyColor: AppColors.lightText,
       displayColor: AppColors.lightText,
@@ -93,6 +104,7 @@ ThemeData buildDarkTheme() {
     scaffoldBackgroundColor: AppColors.darkBg,
   );
   return base.copyWith(
+    pageTransitionsTheme: _slidePageTransitions,
     textTheme: GoogleFonts.notoSansScTextTheme(base.textTheme).apply(
       bodyColor: AppColors.darkText,
       displayColor: AppColors.darkText,

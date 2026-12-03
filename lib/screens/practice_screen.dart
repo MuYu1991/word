@@ -12,6 +12,7 @@ import '../services/audio_service.dart';
 import '../services/quote_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/normalize.dart';
+import '../widgets/center_toast.dart';
 import '../widgets/check_in_dialog.dart';
 import '../widgets/page_header.dart';
 import '../widgets/speak_icon.dart';
@@ -1001,8 +1002,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
       final words = await store.pickQuiz(_count, wrongOnly: _wrongOnly);
       if (words.isEmpty) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_wrongOnly ? '错词本为空' : '词库为空')),
+        showCenterToast(
+          context,
+          message: _wrongOnly ? '错词本为空' : '词库为空',
         );
         return;
       }
@@ -1118,9 +1120,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
           );
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(this.context).showSnackBar(
-        const SnackBar(content: Text('例句播放失败')),
-      );
+      showCenterToast(context, message: '例句播放失败');
     }
   }
 
@@ -1202,9 +1202,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
       await context.read<AudioService>().playWord(w.word);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(this.context).showSnackBar(
-        const SnackBar(content: Text('发音播放失败')),
-      );
+      showCenterToast(context, message: '发音播放失败');
     }
   }
 
@@ -1272,6 +1270,19 @@ class _PracticeScreenState extends State<PracticeScreen> {
   /// 下一词；扫完本遍若有错词则接到队尾继续（仍属本轮）
   void _next() => _advanceAfterAnswer();
 
+  /// 进入下一题：保持专注态并自动弹起键盘（不先收起）
+  void _prepareNextWordInput() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_loadExampleForCurrent());
+      _focus.requestFocus();
+      // 输入框刚挂回树上时再抢一次焦点，避免偶发弹不出键盘
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_revealed) _focus.requestFocus();
+      });
+    });
+  }
+
   void _advanceAfterAnswer() {
     if (_atListEnd) {
       if (_pendingRetry.isNotEmpty) {
@@ -1285,13 +1296,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
           _hint = '';
           _answer.clear();
           _currentExample = null;
-          _enterFocusUi = false;
+          _enterFocusUi = true;
           _keyboardWasOpen = false;
         });
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _focus.unfocus();
-          unawaited(_loadExampleForCurrent());
-        });
+        _prepareNextWordInput();
         return;
       }
       setState(() => _phase = 'result');
@@ -1307,13 +1315,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
       _hint = '';
       _answer.clear();
       _currentExample = null;
-      _enterFocusUi = false;
+      _enterFocusUi = true;
       _keyboardWasOpen = false;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _focus.unfocus();
-      unawaited(_loadExampleForCurrent());
-    });
+    _prepareNextWordInput();
   }
 
   Future<void> _maybeShowCheckInSuccess() async {

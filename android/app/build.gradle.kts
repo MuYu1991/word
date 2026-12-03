@@ -27,6 +27,8 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // 资源与系统文案优先中文（粘贴/复制等）
+        resourceConfigurations += listOf("zh", "zh-rCN")
     }
 
     buildTypes {

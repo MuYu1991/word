@@ -505,9 +505,7 @@ class _VocabScreenState extends State<VocabScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('添加失败: $e')),
-        );
+        showCenterToast(context, message: '添加失败: $e');
       }
     } finally {
       if (mounted) setState(() => _adding = false);
