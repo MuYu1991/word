@@ -32,7 +32,7 @@ const _startAssets = <String>[
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SystemChrome.setSystemUIOverlayStyle(AppSystemUi.onLight);
+  await AppSystemUi.applyStyle(AppSystemUi.onLight);
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
@@ -102,7 +102,15 @@ class _WordAppState extends State<WordApp> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed && mounted) {
       final store = context.read<WordStore>();
       if (store.loggedIn) store.syncFromRemote();
+      // WordApp 在 MaterialApp 外，用系统亮度，避免 Theme fallback 误判
+      AppSystemUi.applyPlatform();
     }
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    // 系统深浅色切换：必须主动重刷，否则安卓容易卡在白色图标
+    AppSystemUi.applyPlatform();
   }
 
   void _clearStackIfLoggedOut(BuildContext context, WordStore store) {
@@ -145,6 +153,8 @@ class _WordAppState extends State<WordApp> with WidgetsBindingObserver {
     }
     if (!mounted) return;
     setState(() => _showSplash = false);
+    // 启动图去掉后 edge-to-edge 可能冲掉图标颜色，再同步一次
+    AppSystemUi.applyPlatform();
   }
 
   @override
@@ -170,8 +180,13 @@ class _WordAppState extends State<WordApp> with WidgetsBindingObserver {
       darkTheme: buildDarkTheme(),
       themeMode: ThemeMode.system,
       builder: (context, child) {
+        // 浅色 → 黑色状态栏图标；深色 → 白色
+        final overlay = AppSystemUi.of(context);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          AppSystemUi.applyStyle(overlay);
+        });
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: AppSystemUi.of(context),
+          value: overlay,
           child: child ?? const SizedBox.shrink(),
         );
       },
