@@ -13,6 +13,7 @@ import 'services/api_service.dart';
 import 'services/audio_service.dart';
 import 'services/quote_service.dart';
 import 'theme/app_theme.dart';
+import 'theme/system_ui.dart';
 
 const _startTop = 'assets/start/top.png';
 const _startCenter = 'assets/start/center.png';
@@ -28,22 +29,10 @@ const _startAssets = <String>[
   _startBottom,
 ];
 
-/// 橙色 Hero 上的状态栏：透明底 + 浅色图标
-const _immersiveOverlay = SystemUiOverlayStyle(
-  statusBarColor: Colors.transparent,
-  statusBarIconBrightness: Brightness.light,
-  statusBarBrightness: Brightness.dark,
-  systemNavigationBarColor: Colors.transparent,
-  systemNavigationBarDividerColor: Colors.transparent,
-  systemNavigationBarIconBrightness: Brightness.dark,
-  systemStatusBarContrastEnforced: false,
-  systemNavigationBarContrastEnforced: false,
-);
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SystemChrome.setSystemUIOverlayStyle(_immersiveOverlay);
+  SystemChrome.setSystemUIOverlayStyle(AppSystemUi.onLight);
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
@@ -182,7 +171,7 @@ class _WordAppState extends State<WordApp> with WidgetsBindingObserver {
       themeMode: ThemeMode.system,
       builder: (context, child) {
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: _immersiveOverlay,
+          value: AppSystemUi.of(context),
           child: child ?? const SizedBox.shrink(),
         );
       },

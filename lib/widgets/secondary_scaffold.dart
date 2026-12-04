@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/system_ui.dart';
 
 /// 二级页壳：顶栏固定；中间内容区为圆角卡片，滚动只在卡片内。
 class SecondaryScaffold extends StatelessWidget {
@@ -48,16 +49,7 @@ class SecondaryScaffold extends StatelessWidget {
         : Colors.white.withValues(alpha: 0.95);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
-        statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness:
-            dark ? Brightness.light : Brightness.dark,
-        systemStatusBarContrastEnforced: false,
-        systemNavigationBarContrastEnforced: false,
-      ),
+      value: AppSystemUi.of(context),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: Stack(

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../services/quote_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/system_ui.dart';
 import '../utils/quotes.dart';
 
 class HeroStat {
@@ -41,7 +43,9 @@ class AppHero extends StatelessWidget {
     final quote = context.watch<QuoteService>().textOf(QuoteSlots.vocab);
     final sub = subtitle ?? '${todayLabel()} | $quote';
 
-    return Container(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppSystemUi.onVibrant,
+      child: Container(
       width: double.infinity,
       margin: EdgeInsets.only(bottom: compact ? 10 : 12),
       padding: EdgeInsets.fromLTRB(16, top + 8, 16, compact ? 12 : 14),
@@ -162,6 +166,7 @@ class AppHero extends StatelessWidget {
                   ],
                 ],
               ),
+        ),
       ),
     );
   }

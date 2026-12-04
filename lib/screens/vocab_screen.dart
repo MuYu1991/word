@@ -6,6 +6,7 @@ import '../models/word.dart';
 import '../providers/word_store.dart';
 import '../services/quote_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/system_ui.dart';
 import '../utils/quotes.dart';
 import '../widgets/add_success_dialog.dart';
 import '../widgets/center_toast.dart';
@@ -65,16 +66,7 @@ class _VocabScreenState extends State<VocabScreen> {
 
     final dark = AppColors.isDark(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
-        statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness:
-            dark ? Brightness.light : Brightness.dark,
-        systemStatusBarContrastEnforced: false,
-        systemNavigationBarContrastEnforced: false,
-      ),
+      value: AppSystemUi.of(context),
       // 背景由 HomeShell 的 bg / bg-dark 提供
       child: Stack(
         children: [

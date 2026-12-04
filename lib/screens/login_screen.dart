@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/word_store.dart';
 import '../theme/app_theme.dart';
+import '../theme/system_ui.dart';
 import '../widgets/uni_buttons.dart';
 
 /// 账号密码登录（无注册）
@@ -67,14 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final bg = dark ? 'assets/login-dark.png' : 'assets/login.png';
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
-        statusBarBrightness: dark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness:
-            dark ? Brightness.light : Brightness.dark,
-      ),
+      value: AppSystemUi.of(context),
       child: Scaffold(
         backgroundColor: dark ? const Color(0xFF121212) : Colors.white,
         resizeToAvoidBottomInset: true,

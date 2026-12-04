@@ -24,8 +24,9 @@ class MainActivity : FlutterFragmentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
+        // 浅色启动底 → 深色状态栏图标；后续由 Flutter AnnotatedRegion 按主题反色
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
+            isAppearanceLightStatusBars = true
             isAppearanceLightNavigationBars = true
         }
     }
