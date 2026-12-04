@@ -39,7 +39,6 @@ class _WordDetailDialogState extends State<_WordDetailDialog> {
   bool _examplesLoading = true;
   String? _examplesError;
   List<Map<String, dynamic>> _examples = const [];
-  String _dictAudioUrl = '';
 
   @override
   void initState() {
@@ -67,7 +66,6 @@ class _WordDetailDialogState extends State<_WordDetailDialog> {
           .toList();
       setState(() {
         _examples = list;
-        _dictAudioUrl = '${data?['audioUrl'] ?? ''}'.trim();
         _examplesLoading = false;
       });
     } catch (e) {
@@ -76,15 +74,6 @@ class _WordDetailDialogState extends State<_WordDetailDialog> {
         _examplesError = '例句加载失败';
         _examplesLoading = false;
       });
-    }
-  }
-
-  Future<void> _play(String url, {String playKey = ''}) async {
-    try {
-      await context.read<AudioService>().playUrl(url, playKey: playKey);
-    } catch (_) {
-      if (!mounted) return;
-      showCenterToast(context, message: '发音播放失败');
     }
   }
 
@@ -161,20 +150,15 @@ class _WordDetailDialogState extends State<_WordDetailDialog> {
                           accent: true,
                           trailing: InkWell(
                             onTap: () async {
-                              if (_dictAudioUrl.isNotEmpty) {
-                                await _play(
-                                  _dictAudioUrl,
-                                  playKey: widget.word.word,
-                                );
-                              } else {
-                                try {
-                                  await context
-                                      .read<AudioService>()
-                                      .playWord(widget.word.word);
-                                } catch (_) {
-                                  if (!context.mounted) return;
-                                  showCenterToast(context, message: '发音播放失败');
-                                }
+                              try {
+                                final api = context.read<ApiService>();
+                                await context.read<AudioService>().playWord(
+                                      widget.word.word,
+                                      apiBase: api.base,
+                                    );
+                              } catch (_) {
+                                if (!context.mounted) return;
+                                showCenterToast(context, message: '发音播放失败');
                               }
                             },
                             borderRadius: BorderRadius.circular(999),

@@ -1,12 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
-
-/// 有道词典发音（与 UniApp `youdaoAudioUrl` 一致，type=2 美式）
-String youdaoAudioUrl(String word, {int type = 2}) {
-  final key = word.trim().toLowerCase();
-  if (key.isEmpty) return '';
-  return 'https://dict.youdao.com/dictvoice?audio=${Uri.encodeQueryComponent(key)}&type=$type';
-}
+import 'package:http/http.dart' as http;
 
 /// 百度翻译 gettts 上游（非官方；app 内可直连）
 String baiduTtsUpstreamUrl(
@@ -23,7 +17,7 @@ String baiduTtsUpstreamUrl(
   }).toString();
 }
 
-/// 同源代理 `/api/tts`（与 test.html 一致，绕过网页 CORS/防盗链）
+/// 同源代理 `/api/tts`（单词 / 例句统一走这套）
 String baiduTtsProxyUrl(
   String apiBase,
   String text, {
@@ -73,22 +67,52 @@ class AudioService extends ChangeNotifier {
   static String examplePlayKey(String sentence) =>
       'ex:${sentence.trim().toLowerCase()}';
 
-  Future<void> playWord(String word) async {
-    final key = word.trim().toLowerCase();
-    if (key.isEmpty) return;
-    await playUrl(youdaoAudioUrl(key), playKey: key);
+  Future<Uint8List> _downloadAudio(String url) async {
+    final res = await http
+        .get(
+          Uri.parse(url),
+          headers: const {
+            'Accept': 'audio/mpeg,audio/*,*/*;q=0.8',
+            'User-Agent': 'Mozilla/5.0 WordApp/1.0',
+          },
+        )
+        .timeout(const Duration(seconds: 15));
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw Exception('HTTP ${res.statusCode}');
+    }
+    final bytes = res.bodyBytes;
+    if (bytes.length < 64) {
+      throw Exception('音频为空');
+    }
+    // 排除 JSON / HTML 错误页
+    final head = String.fromCharCodes(
+      bytes.take(24),
+    ).trimLeft().toLowerCase();
+    if (head.startsWith('{') ||
+        head.startsWith('<') ||
+        head.startsWith('[')) {
+      throw Exception('非音频响应');
+    }
+    return bytes;
   }
 
-  /// 播放任意音频链接（例句/词典音标等，不落本地文件）
+  /// 播放任意音频链接：先下载再 BytesSource（比 UrlSource 更稳）
   Future<void> playUrl(String url, {String playKey = ''}) async {
     final src = url.trim();
     if (src.isEmpty || !src.startsWith('http')) return;
-    final key = (playKey.trim().isNotEmpty ? playKey.trim() : src).toLowerCase();
+    final key =
+        (playKey.trim().isNotEmpty ? playKey.trim() : src).toLowerCase();
     try {
       await _player.stop();
       _playingWord = key;
       notifyListeners();
-      await _player.play(UrlSource(src));
+      try {
+        final bytes = await _downloadAudio(src);
+        await _player.play(BytesSource(bytes, mimeType: 'audio/mpeg'));
+      } catch (_) {
+        // 回退直链播放
+        await _player.play(UrlSource(src));
+      }
     } catch (_) {
       _playingWord = '';
       notifyListeners();
@@ -96,7 +120,57 @@ class AudioService extends ChangeNotifier {
     }
   }
 
-  /// 例句 TTS：参考 test.html 的两项方案——先同源代理，失败再直连上游。
+  /// 百度 TTS：先同源代理，失败再直连上游（单词/例句共用）
+  Future<void> playBaiduTts(
+    String text, {
+    String apiBase = '',
+    String lan = 'uk',
+    int spd = 3,
+    String playKey = '',
+  }) async {
+    final content = text.trim();
+    if (content.isEmpty) return;
+    final key = playKey.trim().isNotEmpty
+        ? playKey.trim().toLowerCase()
+        : content.toLowerCase();
+
+    final proxy = baiduTtsProxyUrl(apiBase, content, lan: lan, spd: spd);
+    if (proxy.isNotEmpty) {
+      final bust = DateTime.now().millisecondsSinceEpoch;
+      final playUrlProxy =
+          proxy.contains('?') ? '$proxy&_=$bust' : '$proxy?_=$bust';
+      try {
+        await playUrl(playUrlProxy, playKey: key);
+        return;
+      } catch (_) {
+        // fall through to upstream
+      }
+    }
+
+    final upstream = baiduTtsUpstreamUrl(content, lan: lan, spd: spd);
+    if (upstream.isEmpty) return;
+    await playUrl(upstream, playKey: key);
+  }
+
+  /// 单词发音：与例句同一套百度 TTS
+  Future<void> playWord(
+    String word, {
+    String apiBase = '',
+    String lan = 'uk',
+    int spd = 3,
+  }) async {
+    final key = word.trim().toLowerCase();
+    if (key.isEmpty) return;
+    await playBaiduTts(
+      key,
+      apiBase: apiBase,
+      lan: lan,
+      spd: spd,
+      playKey: key,
+    );
+  }
+
+  /// 例句 TTS：与单词同一套百度 TTS
   Future<void> playSentence(
     String text, {
     String apiBase = '',
@@ -109,24 +183,13 @@ class AudioService extends ChangeNotifier {
     final key = playKey.trim().isNotEmpty
         ? playKey.trim().toLowerCase()
         : examplePlayKey(sentence);
-
-    final proxy = baiduTtsProxyUrl(apiBase, sentence, lan: lan, spd: spd);
-    if (proxy.isNotEmpty) {
-      // 加时间戳避免缓存坏响应（与 test.html 一致）
-      final bust = DateTime.now().millisecondsSinceEpoch;
-      final playUrlProxy =
-          proxy.contains('?') ? '$proxy&_=$bust' : '$proxy?_=$bust';
-      try {
-        await playUrl(playUrlProxy, playKey: key);
-        return;
-      } catch (_) {
-        // fall through to upstream
-      }
-    }
-
-    final upstream = baiduTtsUpstreamUrl(sentence, lan: lan, spd: spd);
-    if (upstream.isEmpty) return;
-    await playUrl(upstream, playKey: key);
+    await playBaiduTts(
+      sentence,
+      apiBase: apiBase,
+      lan: lan,
+      spd: spd,
+      playKey: key,
+    );
   }
 
   Future<void> stop() async {

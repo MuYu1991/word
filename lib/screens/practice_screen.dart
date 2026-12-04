@@ -1025,6 +1025,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         // 进页不自动弹键盘，点输入框再弹
         _focus.unfocus();
         unawaited(_loadExampleForCurrent());
+        unawaited(_autoSpeakCurrent());
       });
     } finally {
       if (mounted) setState(() => _starting = false);
@@ -1195,11 +1196,32 @@ class _PracticeScreenState extends State<PracticeScreen> {
     }
   }
 
+  /// 切题自动发音（失败不弹 Toast，避免打断答题）
+  Future<void> _autoSpeakCurrent() async {
+    final w = _current;
+    if (w == null || _phase != 'quiz' || !mounted) return;
+    final key = w.key;
+    try {
+      final api = context.read<ApiService>();
+      await context.read<AudioService>().playWord(
+            w.word,
+            apiBase: api.base,
+          );
+    } catch (_) {
+      // 自动播放静默失败；用户仍可点「发音」重试
+    }
+    if (!mounted || _current?.key != key) return;
+  }
+
   Future<void> _speak(BuildContext context) async {
     final w = _current;
     if (w == null) return;
     try {
-      await context.read<AudioService>().playWord(w.word);
+      final api = context.read<ApiService>();
+      await context.read<AudioService>().playWord(
+            w.word,
+            apiBase: api.base,
+          );
     } catch (_) {
       if (!mounted) return;
       showCenterToast(context, message: '发音播放失败');
@@ -1275,6 +1297,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(_loadExampleForCurrent());
+      unawaited(_autoSpeakCurrent());
       _focus.requestFocus();
       // 输入框刚挂回树上时再抢一次焦点，避免偶发弹不出键盘
       WidgetsBinding.instance.addPostFrameCallback((_) {
