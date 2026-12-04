@@ -72,9 +72,9 @@
 			<string>UIInterfaceOrientationLandscapeRight</string>
 		</array>
 		<key>UIStatusBarHidden</key>
-		<true/>
-		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
+		<key>UIViewControllerBasedStatusBarAppearance</key>
+		<true/>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>用于选择并设置个人头像</string>
 		<key>NSPhotoLibraryAddUsageDescription</key>
