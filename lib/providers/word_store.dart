@@ -23,6 +23,9 @@ const _authSessionKey = 'word_auth_session_v1';
 /// 错词本：连续答对这么多次才移出
 const wrongClearStreak = 5;
 
+/// 已在屏蔽词中的错词：连对次数更少即可移出（便于清错词本）
+const wrongClearStreakBlocked = 2;
+
 class WordStore extends ChangeNotifier {
   WordStore(this.api);
 
@@ -78,10 +81,14 @@ class WordStore extends ChangeNotifier {
   int get quizPoolCount =>
       allWords.where((w) => !isWordBlocked(w.word)).length;
 
-  /// 错词抽记可用数（排除屏蔽）
+  /// 错词抽记可用数（含屏蔽中的错词，便于清错词本）
   int get wrongQuizPoolCount => wrongMap.keys
-      .where((k) => !isWordBlocked(k))
+      .where((k) => findWord(k) != null)
       .length;
+
+  /// 该错词移出所需连对次数（屏蔽中为 [wrongClearStreakBlocked]）
+  int wrongClearNeed(String word) =>
+      isWordBlocked(word) ? wrongClearStreakBlocked : wrongClearStreak;
 
   String get nickname => '${user['nickname'] ?? 'MU'}';
 
@@ -722,7 +729,7 @@ class WordStore extends ChangeNotifier {
     return null;
   }
 
-  /// 服务端抽记选题（权威排除屏蔽词）；失败时本地兜底同样排除屏蔽词。
+  /// 服务端抽记选题。普通模式排除屏蔽词；错词模式保留屏蔽中的错词以便清本。
   Future<List<WordItem>> pickQuiz(int count, {bool wrongOnly = false}) async {
     try {
       final remote = await api.pickQuizRemote(
@@ -736,9 +743,12 @@ class WordStore extends ChangeNotifier {
           .map((e) => WordItem.fromJson(Map<String, dynamic>.from(e)))
           .where((w) => w.word.trim().isNotEmpty)
           .toList();
-      // 再保险：客户端也滤一遍屏蔽词（防旧接口/脏数据）
-      final filtered =
-          list.where((w) => !isWordBlocked(w.word)).toList(growable: false);
+      // 普通模式再滤屏蔽；错词模式保留屏蔽错词
+      final filtered = wrongOnly
+          ? list
+          : list
+              .where((w) => !isWordBlocked(w.word))
+              .toList(growable: false);
       final recentRaw = remote?['recentKeys'];
       if (recentRaw is List) {
         quizRecent = recentRaw
@@ -757,8 +767,12 @@ class WordStore extends ChangeNotifier {
   }
 
   List<WordItem> _pickQuizLocal(int count, {bool wrongOnly = false}) {
-    final pool =
-        allWords.where((w) => !isWordBlocked(w.word)).toList(growable: false);
+    // 错词加强：词库全量作底再按错词本筛，含屏蔽词
+    final pool = wrongOnly
+        ? List<WordItem>.from(allWords)
+        : allWords
+            .where((w) => !isWordBlocked(w.word))
+            .toList(growable: false);
     final selected = pickQuizWords(
       pool: pool,
       count: count,
@@ -837,7 +851,8 @@ class WordStore extends ChangeNotifier {
     if (prev == null) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     final streak = prev.correctStreak + 1;
-    if (streak >= wrongClearStreak) {
+    final need = wrongClearNeed(key);
+    if (streak >= need) {
       wrongMap.remove(key);
     } else {
       wrongMap[key] = prev.copyWith(

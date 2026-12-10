@@ -830,7 +830,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                '正确率 $_rate% · 错词已入错题本（连对 $wrongClearStreak 次移出）',
+                '正确率 $_rate% · 错词入错题本（连对 $wrongClearStreak 次移出，屏蔽中 $wrongClearStreakBlocked 次）',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.text3(context)),
               ),

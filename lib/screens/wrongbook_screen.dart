@@ -31,7 +31,7 @@ class WrongbookScreen extends StatelessWidget {
       belowHeader: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Text(
-          '待加强（连续对 $wrongClearStreak 次移出）',
+          '待加强（连对 $wrongClearStreak 次移出；屏蔽中连对 $wrongClearStreakBlocked 次）',
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
@@ -107,7 +107,9 @@ class WrongbookScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '连对 ${e.value.correctStreak}',
+                          store.isWordBlocked(e.key)
+                              ? '连对 ${e.value.correctStreak}/$wrongClearStreakBlocked · 屏蔽'
+                              : '连对 ${e.value.correctStreak}/$wrongClearStreak',
                           style: TextStyle(
                             color: AppColors.text3(context),
                             fontSize: 11,
