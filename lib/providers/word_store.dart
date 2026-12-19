@@ -293,14 +293,16 @@ class WordStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 相册选图并上传到服务器（安卓 / iOS 同一 URL）
-  Future<void> uploadAvatarFromGallery() async {
+  /// 相册选图并上传到服务器（安卓 / iOS 同一 URL）。
+  /// 返回 true 表示已更新；false 表示用户取消选图。
+  Future<bool> uploadAvatarFromGallery() async {
     if (!loggedIn) throw Exception('未登录');
     final avatar = await AvatarService.pickAndUpload(
       userId: userId,
       api: api,
     );
-    if (avatar == null) return;
+    if (avatar == null) return false;
+    // 合并服务端返回，确保带 ?t= 缓存戳
     user = {
       ...user,
       'avatar': avatar,
@@ -308,6 +310,7 @@ class WordStore extends ChangeNotifier {
     };
     await _persistSession();
     notifyListeners();
+    return true;
   }
 
   Future<void> changePassword({

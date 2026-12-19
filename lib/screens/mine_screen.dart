@@ -5,6 +5,7 @@ import '../providers/word_store.dart';
 import '../services/quote_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/quotes.dart';
+import '../widgets/center_toast.dart';
 import '../widgets/user_avatar.dart';
 import 'blocked_screen.dart';
 import 'history_screen.dart';
@@ -30,10 +31,20 @@ class _MineScreenState extends State<MineScreen> {
     if (!store.loggedIn) return;
     setState(() => _uploadingAvatar = true);
     try {
-      // 直接打开系统相册并上传服务器（跨端一致）
-      await store.uploadAvatarFromGallery();
-    } catch (_) {
-      // 取消/失败静默
+      final ok = await store.uploadAvatarFromGallery();
+      if (mounted && ok) {
+        showCenterToast(context, message: '头像已更新');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      var msg = '$e';
+      if (msg.startsWith('Exception: ')) {
+        msg = msg.substring('Exception: '.length);
+      }
+      showCenterToast(
+        context,
+        message: msg.isEmpty ? '上传头像失败' : msg,
+      );
     } finally {
       if (mounted) setState(() => _uploadingAvatar = false);
     }

@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiService {
-  static const defaultBase = 'https://bookctl.studycert.cn';
+  static const defaultBase = 'https://word.studycert.cn';
   static const _storageKey = 'word_api_base';
 
   /// 暂无登录：错词本 / 打卡固定记到 userId=1
@@ -198,13 +198,40 @@ class ApiService {
     throw Exception('上传头像失败');
   }
 
-  /// 把库里的相对头像路径拼成可访问 URL
-  String resolveAvatarUrl(String avatar) {
-    final a = avatar.trim();
+  /// 把库里的相对头像路径拼成可访问 URL（优先走 /api/user/avatar，不依赖静态 /upload）
+  String resolveAvatarUrl(String avatar, {int? userId}) {
+    var a = avatar.trim();
     if (a.isEmpty) return a;
-    if (a.startsWith('http://') || a.startsWith('https://')) return a;
+    if (a.startsWith('http://') || a.startsWith('https://')) {
+      // 若已是本站 /upload/avatars，仍改走 API，避免静态目录未挂载
+      final uri = Uri.tryParse(a);
+      if (uri != null &&
+          (uri.path.contains('/upload/avatars/') ||
+              uri.path.contains('/avatars/'))) {
+        a = uri.path + (uri.hasQuery ? '?${uri.query}' : '');
+      } else {
+        return a;
+      }
+    }
+    // 旧路径兼容
+    if (a.startsWith('/avatars/')) a = '/upload$a';
+    if (a.startsWith('avatars/')) a = '/upload/$a';
+    if (a.startsWith('upload/avatars/')) a = '/$a';
+
+    final pathOnly = a.split('?').first;
+    final fileName = pathOnly.split('/').last;
+    final idMatch = RegExp(r'^(\d+)\.(jpg|jpeg|png|webp)$', caseSensitive: false)
+        .firstMatch(fileName);
+    final id = idMatch?.group(1) ??
+        (userId != null && userId > 0 ? '$userId' : '');
+    if (id.isNotEmpty &&
+        (pathOnly.contains('/avatars/') || pathOnly.contains('/upload/avatars/'))) {
+      final q = Uri.splitQueryString(a.contains('?') ? a.split('?').last : '');
+      final t = (q['t'] ?? '').trim();
+      final tPart = t.isNotEmpty ? '&t=$t' : '';
+      return '$_base/api/user/avatar?userId=$id$tPart';
+    }
     if (a.startsWith('/')) return '$_base$a';
-    if (a.startsWith('avatars/')) return '$_base/$a';
     return a;
   }
 

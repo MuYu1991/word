@@ -5,24 +5,30 @@ import 'package:image_picker/image_picker.dart';
 
 import 'api_service.dart';
 
-/// 头像：相册选取后上传到服务器，库里存 `/avatars/{id}.jpg?t=…`（安卓/iOS 共用）
+/// 头像：相册选取后上传到服务器，库里存 `/upload/avatars/{id}.jpg?t=…`（安卓/iOS 共用）
 class AvatarService {
   AvatarService._();
 
   static final _picker = ImagePicker();
 
+  static bool _isServerAvatarPath(String a) {
+    return a.startsWith('/upload/avatars/') ||
+        a.startsWith('upload/avatars/') ||
+        a.startsWith('/avatars/') || // 旧路径
+        a.startsWith('avatars/');
+  }
+
   static bool isRemote(String avatar) {
     final a = avatar.trim();
     return a.startsWith('http://') ||
         a.startsWith('https://') ||
-        a.startsWith('/avatars/') ||
-        a.startsWith('avatars/');
+        _isServerAvatarPath(a);
   }
 
   static bool isLocalFile(String avatar) {
     final a = avatar.trim();
     return a.startsWith('file:') ||
-        a.startsWith('/') && !a.startsWith('/avatars/') ||
+        a.startsWith('/') && !_isServerAvatarPath(a) ||
         RegExp(r'^[A-Za-z]:[\\/]').hasMatch(a);
   }
 
@@ -50,7 +56,7 @@ class AvatarService {
     return s.isEmpty ? '选择图片失败' : s;
   }
 
-  /// 选图并上传服务器，返回库字段 avatar（相对路径 `/avatars/…`）
+  /// 选图并上传服务器，返回库字段 avatar（相对路径 `/upload/avatars/…`）
   static Future<String?> pickAndUpload({
     required int userId,
     required ApiService api,
@@ -85,10 +91,15 @@ class AvatarService {
     );
     final user = res['user'];
     if (user is Map && user['avatar'] != null) {
-      return '${user['avatar']}'.trim();
+      final av = '${user['avatar']}'.trim();
+      if (av.isNotEmpty) return av;
     }
     final avatar = '${res['avatar'] ?? ''}'.trim();
-    if (avatar.isEmpty) throw Exception('上传头像失败');
+    if (avatar.isEmpty) {
+      throw Exception(res['error']?.toString().trim().isNotEmpty == true
+          ? '${res['error']}'
+          : '上传头像失败');
+    }
     return avatar;
   }
 
@@ -101,7 +112,7 @@ class AvatarService {
       // 旧逻辑：相对应用文档目录；现已改为服务器，仅尽量兼容
       return null;
     }
-    if (a.startsWith('/') && !a.startsWith('/avatars/')) {
+    if (a.startsWith('/') && !_isServerAvatarPath(a)) {
       final file = File(a);
       return await file.exists() ? file : null;
     }

@@ -18,7 +18,7 @@ flutter pub get
 flutter run
 ```
 
-默认 API：`https://bookctl.studycert.cn`（可在设置中修改）。
+默认 API：`https://word.studycert.cn`（可在设置中修改）。
 
 ## 结构
 

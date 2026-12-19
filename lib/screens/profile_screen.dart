@@ -47,15 +47,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final store = context.read<WordStore>();
     setState(() => _uploadingAvatar = true);
     try {
-      // 直接打开系统相册并上传服务器（跨端一致）
-      await store.uploadAvatarFromGallery();
+      final ok = await store.uploadAvatarFromGallery();
       if (!mounted) return;
-      setState(() {
-        _avatar = store.avatarKey;
-        _avatarRev++;
-      });
-    } catch (_) {
-      // 取消或失败静默
+      if (ok) {
+        setState(() {
+          _avatar = store.avatarKey;
+          _avatarRev++;
+        });
+        _toast('头像已更新');
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _toast(_cleanError(e).isEmpty ? '上传头像失败' : _cleanError(e));
     } finally {
       if (mounted) setState(() => _uploadingAvatar = false);
     }

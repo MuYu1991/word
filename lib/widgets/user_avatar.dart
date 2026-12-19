@@ -63,13 +63,13 @@ class UserAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = avatar.trim().isEmpty ? AvatarPresets.defaultId : avatar.trim();
 
-    // 服务器相对路径 → 拼 API base
+    // 服务器相对路径 → 拼 API（经 /api/user/avatar，不依赖静态目录）
     if (AvatarService.isRemote(a)) {
       String url = a;
-      if (!a.startsWith('http://') && !a.startsWith('https://')) {
-        try {
-          url = context.read<ApiService>().resolveAvatarUrl(a);
-        } catch (_) {
+      try {
+        url = context.read<ApiService>().resolveAvatarUrl(a);
+      } catch (_) {
+        if (!a.startsWith('http://') && !a.startsWith('https://')) {
           url = a;
         }
       }
@@ -80,6 +80,8 @@ class UserAvatar extends StatelessWidget {
           width: size,
           height: size,
           fit: BoxFit.cover,
+          gaplessPlayback: true,
+          filterQuality: FilterQuality.medium,
           errorBuilder: (_, _, _) => _letterFallback(context),
         ),
       );
