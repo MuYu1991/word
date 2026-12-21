@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/word.dart';
 import '../providers/word_store.dart';
@@ -12,6 +13,7 @@ import '../services/audio_service.dart';
 import '../services/quote_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/normalize.dart';
+import '../utils/practice_types.dart';
 import '../widgets/center_toast.dart';
 import '../widgets/check_in_dialog.dart';
 import '../widgets/page_header.dart';
@@ -81,13 +83,21 @@ class PracticeScreen extends StatefulWidget {
 
 class _PracticeScreenState extends State<PracticeScreen> {
   static const presets = [10, 30, 50, 100];
+  static const _prefTypeMode = 'word_practice_type_mode';
+  static const _prefShowPhonetic = 'word_practice_show_phonetic';
 
   int _count = 10;
   bool _custom = false;
   bool _wrongOnly = false;
   bool _starting = false;
+  /// all | spell | listen | choice（与网页一致）
+  String _typeMode = 'all';
+  /// 拼写题音标：默认隐藏
+  bool _showPhonetic = false;
 
   List<WordItem> _list = [];
+  /// 与 [_list] 对齐的题型
+  List<String> _qTypes = [];
   /// 本轮初始抽词数（成绩分母；错词重练不另开一轮）
   int _baseCount = 0;
   int _index = 0;
@@ -96,8 +106,18 @@ class _PracticeScreenState extends State<PracticeScreen> {
   bool _revealed = false;
   bool _correct = false;
   String _hint = '';
+  String _selectedChoice = '';
+  List<String> _choices = [];
+  final Map<String, ({int ok, int bad})> _byType = {
+    'spell': (ok: 0, bad: 0),
+    'listen': (ok: 0, bad: 0),
+    'en2zh': (ok: 0, bad: 0),
+    'zh2en': (ok: 0, bad: 0),
+  };
+  List<String> _sessionTypes = const [];
   /// 本轮当前遍次答错的词，扫完列表后接到队尾继续练
   final List<WordItem> _pendingRetry = [];
+  final List<String> _pendingRetryTypes = [];
   /// 本组开始时当天尚未打卡 → 练完后弹「打卡成功」
   bool _checkInPending = false;
   /// 当前词随机例句（服务端拉取，会话内按词缓存）
@@ -111,6 +131,49 @@ class _PracticeScreenState extends State<PracticeScreen> {
   /// 点输入框后立刻进专注 UI；键盘完全收起后清掉
   bool _enterFocusUi = false;
   bool _keyboardWasOpen = false;
+
+  String get _currentQType {
+    if (_index < 0 || _index >= _qTypes.length) return 'spell';
+    return _qTypes[_index];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadPracticePrefs());
+  }
+
+  Future<void> _loadPracticePrefs() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final mode = (prefs.getString(_prefTypeMode) ?? '').trim();
+      final show = prefs.getString(_prefShowPhonetic) == '1';
+      if (!mounted) return;
+      setState(() {
+        if (mode == 'all' ||
+            mode == 'spell' ||
+            mode == 'listen' ||
+            mode == 'choice') {
+          _typeMode = mode;
+        }
+        _showPhonetic = show;
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _persistTypeMode(String mode) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefTypeMode, mode);
+    } catch (_) {}
+  }
+
+  Future<void> _persistShowPhonetic(bool show) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefShowPhonetic, show ? '1' : '0');
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
@@ -168,10 +231,23 @@ class _PracticeScreenState extends State<PracticeScreen> {
     setState(() {
       _phase = 'setup';
       _list = [];
+      _qTypes = [];
+      _sessionTypes = const [];
       _baseCount = 0;
       _pendingRetry.clear();
+      _pendingRetryTypes.clear();
       _hint = '';
+      _selectedChoice = '';
+      _choices = [];
       _answer.clear();
+      _byType
+        ..clear()
+        ..addAll({
+          'spell': (ok: 0, bad: 0),
+          'listen': (ok: 0, bad: 0),
+          'en2zh': (ok: 0, bad: 0),
+          'zh2en': (ok: 0, bad: 0),
+        });
     });
   }
 
@@ -211,7 +287,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
     }
     return PageHeader(
       badge: 'Practice',
-      title: '本组成绩',
+      title: '本轮完成',
+      subtitle: _sessionTypeLabel,
       quoteSlot: QuoteSlots.practice,
       trailing: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -230,10 +307,46 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   Widget _buildSetup(BuildContext context, WordStore store) {
+    final pool = _wrongOnly ? store.wrongQuizPoolCount : store.quizPoolCount;
+    final canStart = !_starting && store.ready && pool > 0;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
       children: [
+        Row(
+          children: [
+            Expanded(
+              child: _ModeCard(
+                title: '全部词库',
+                desc: '覆盖优先抽记',
+                icon: iconForTheme(context, 'book'),
+                selected: !_wrongOnly,
+                iconSize: 20,
+                compact: true,
+                onTap: () => setState(() => _wrongOnly = false),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _ModeCard(
+                title: '错词加强',
+                desc: store.wrongCount > 0
+                    ? '练错词本 ${store.wrongCount} 个'
+                    : '重点巩固记忆',
+                icon: iconForTheme(context, 'practice'),
+                selected: _wrongOnly,
+                iconSize: 20,
+                compact: true,
+                disabled: store.wrongCount == 0,
+                onTap: store.wrongCount == 0
+                    ? null
+                    : () => setState(() => _wrongOnly = true),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         _GlassCard(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -241,21 +354,31 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 children: [
                   Image.asset(
                     iconForTheme(context, 'word'),
-                    width: 22,
-                    height: 22,
+                    width: 18,
+                    height: 18,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Text(
-                    '本组词数',
+                    '题量',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppColors.text(context),
                     ),
                   ),
+                  const Spacer(),
+                  Text(
+                    _wrongOnly
+                        ? '上限 $pool（错词本）'
+                        : '上限 $pool',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.text3(context),
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   for (final n in presets) ...[
@@ -263,10 +386,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       child: _Chip(
                         label: '$n',
                         selected: !_custom && _count == n,
-                        onTap: () => setState(() {
-                          _custom = false;
-                          _count = n;
-                        }),
+                        onTap: n > pool
+                            ? null
+                            : () => setState(() {
+                                  _custom = false;
+                                  _count = n;
+                                }),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -276,63 +401,67 @@ class _PracticeScreenState extends State<PracticeScreen> {
                     child: _Chip(
                       label: _custom ? '自定义 $_count' : '自定义',
                       selected: _custom,
-                      onTap: () => _openCustom(context, store),
+                      onTap: pool <= 0
+                          ? null
+                          : () => _openCustom(context, store),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 6),
               Text(
-                '词库共 ${store.totalCount} 个词 · 今日已练 ${store.todayPracticedCount} 个',
-                style: TextStyle(fontSize: 12, color: AppColors.text3(context)),
+                '词库 ${store.totalCount} · 今日已练 ${store.todayPracticedCount}',
+                style: TextStyle(fontSize: 11, color: AppColors.text3(context)),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _ModeCard(
-                title: '全部词库',
-                desc: '覆盖优先抽记',
-                icon: iconForTheme(context, 'book'),
-                selected: !_wrongOnly,
-                iconSize: 28, // ✅ 放大
-                onTap: () => setState(() => _wrongOnly = false),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _ModeCard(
-                title: '错词加强',
-                desc: store.wrongCount > 0
-                    ? '练错词本 ${store.wrongCount} 个'
-                    : '重点巩固记忆',
-                icon: iconForTheme(context, 'practice'),
-                selected: _wrongOnly,
-                iconSize: 28, // ✅ 放大
-                disabled: store.wrongCount == 0,
-                onTap: store.wrongCount == 0
-                    ? null
-                    : () => setState(() => _wrongOnly = true),
-              ),
-            ),
-          ],
+        const SizedBox(height: 8),
+        Text(
+          '选择题型开始',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: AppColors.text(context),
+          ),
         ),
-        const SizedBox(height: 20),
-        _GradientButton(
-          label: _starting
-              ? '准备中…'
-              : (_wrongOnly ? '开始错词抽记' : '开始抽记'),
-          icon: 'assets/icons/icon-practice-play.png',
-          enabled: !_starting && store.ready,
-          onTap: () => _start(store),
-        ),
+        const SizedBox(height: 6),
+        for (var i = 0; i < kPracticeTypeModes.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _TypeStartCard(
+                  title: kPracticeTypeModes[i].title,
+                  desc: _starting && _typeMode == kPracticeTypeModes[i].id
+                      ? '准备中…'
+                      : kPracticeTypeModes[i].desc,
+                  enabled: canStart,
+                  onTap: () =>
+                      _startWithType(store, kPracticeTypeModes[i].id),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _TypeStartCard(
+                  title: kPracticeTypeModes[i + 1].title,
+                  desc: _starting &&
+                          _typeMode == kPracticeTypeModes[i + 1].id
+                      ? '准备中…'
+                      : kPracticeTypeModes[i + 1].desc,
+                  enabled: canStart,
+                  onTap: () =>
+                      _startWithType(store, kPracticeTypeModes[i + 1].id),
+                ),
+              ),
+            ],
+          ),
+        ],
         if (store.wrongCount > 0) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           _GlassButton(
             label: '打开错词本',
+            height: 40,
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const WrongbookScreen()),
@@ -347,10 +476,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
   Widget _buildQuiz(BuildContext context) {
     final w = _current;
     if (w == null) return const SizedBox.shrink();
-    // 仅随键盘：收起即退出专注；点输入框用 _enterFocusUi 先展开 dock
+    final qType = _currentQType;
+    final isSpellLike = practiceIsSpellLike(qType);
+    // 仅拼写类随键盘专注；点输入框用 _enterFocusUi 先展开 dock
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    _syncFocusModeWithKeyboard(keyboardOpen);
-    final focusMode = !_revealed && (keyboardOpen || _enterFocusUi);
+    if (isSpellLike) _syncFocusModeWithKeyboard(keyboardOpen);
+    final focusMode =
+        !_revealed && isSpellLike && (keyboardOpen || _enterFocusUi);
 
     return Column(
       children: [
@@ -388,13 +520,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 ),
               ] else if (!focusMode) ...[
                 const SizedBox(height: 12),
-                _buildDefaultQuizActions(context),
+                if (isSpellLike)
+                  _buildDefaultQuizActions(context)
+                else
+                  _buildChoiceQuizActions(context),
               ],
             ],
           ),
         ),
-        // 答题中输入框固定挂在此槽；专注模式仅换外壳，TextField 不卸载
-        if (!_revealed) _buildAnswerDock(context, focusMode: focusMode),
+        // 仅拼写/听写挂输入 dock；选择题点选项即提交
+        if (!_revealed && isSpellLike)
+          _buildAnswerDock(context, focusMode: focusMode),
       ],
     );
   }
@@ -404,6 +540,26 @@ class _PracticeScreenState extends State<PracticeScreen> {
     WordItem w, {
     required bool focusMode,
   }) {
+    final qType = _currentQType;
+    final isChoice = practiceIsChoice(qType);
+    final isSpell = qType == 'spell';
+    final isListen = qType == 'listen';
+    final showPhonetic = w.phonetic.trim().isNotEmpty &&
+        (isSpell
+            ? (_showPhonetic || _revealed)
+            : (qType == 'en2zh' || (isListen && _revealed)));
+
+    String promptText;
+    if (isListen) {
+      promptText = _revealed
+          ? (w.meaning.isEmpty ? '（暂无释义）' : w.meaning)
+          : '听发音，输入英文拼写';
+    } else if (qType == 'en2zh') {
+      promptText = w.word;
+    } else {
+      promptText = w.meaning.isEmpty ? '（暂无释义）' : w.meaning;
+    }
+
     return _GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -418,7 +574,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  '看释义 · 写单词',
+                  practiceQTypeLabel(qType),
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.primaryOf(context),
@@ -426,7 +582,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   ),
                 ),
               ),
-              if (w.pos.isNotEmpty) ...[
+              if (w.pos.isNotEmpty && !isListen) ...[
                 const Spacer(),
                 Text(
                   w.pos,
@@ -437,23 +593,62 @@ class _PracticeScreenState extends State<PracticeScreen> {
           ),
           const SizedBox(height: 18),
           Text(
-            w.meaning.isEmpty ? '（暂无释义）' : w.meaning,
+            promptText,
             style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
+              fontSize: qType == 'en2zh' ? 26 : 16,
+              fontWeight: FontWeight.w700,
               height: 1.4,
               color: AppColors.text(context),
             ),
           ),
-          const SizedBox(height: 10),
-          Text(
-            w.phonetic.isEmpty ? '（暂无音标）' : w.phonetic,
-            style: TextStyle(
-              fontSize: 15,
-              color: AppColors.primaryOf(context),
+          if (isSpell && w.phonetic.trim().isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                TextButton(
+                  onPressed: () {
+                    setState(() => _showPhonetic = !_showPhonetic);
+                    unawaited(_persistShowPhonetic(_showPhonetic));
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primaryOf(context),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    minimumSize: const Size(0, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    _showPhonetic ? '隐藏音标' : '显示音标',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (showPhonetic) ...[
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      w.phonetic,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: AppColors.text3(context),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ),
-          if (_hint.isNotEmpty && !_revealed) ...[
+          ] else if (showPhonetic) ...[
+            const SizedBox(height: 10),
+            Text(
+              w.phonetic,
+              style: TextStyle(
+                fontSize: 15,
+                color: AppColors.primaryOf(context),
+              ),
+            ),
+          ],
+          if (_hint.isNotEmpty && !_revealed && practiceIsSpellLike(qType)) ...[
             const SizedBox(height: 8),
             Text(
               '提示：$_hint',
@@ -468,9 +663,21 @@ class _PracticeScreenState extends State<PracticeScreen> {
             const SizedBox(height: 14),
             _buildExampleBlock(context, w),
           ],
-          // 默认：卡片内放外观代理（点按后聚焦底部真实输入框）
-          // 真实 TextField 始终挂在底部 dock，避免专注切换时卸载导致键盘收起
-          if (!_revealed && !focusMode) ...[
+          if (!_revealed && isChoice) ...[
+            const SizedBox(height: 16),
+            ..._choices.map(
+              (opt) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _GlassButton(
+                  label: opt,
+                  height: 48,
+                  onTap: () => _selectChoice(context, opt),
+                ),
+              ),
+            ),
+          ],
+          // 拼写/听写：卡片内代理输入（点按后聚焦底部真实输入框）
+          if (!_revealed && !focusMode && practiceIsSpellLike(qType)) ...[
             const SizedBox(height: 18),
             _buildAnswerProxy(context),
           ],
@@ -543,7 +750,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
               ),
               Expanded(
                 child: Text(
-                  empty ? '输入英文单词' : text,
+                  empty
+                      ? (_currentQType == 'listen' ? '听写英文拼写' : '输入英文拼写')
+                      : text,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -565,6 +774,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   Widget _buildRevealResult(BuildContext context, WordItem w) {
+    final qType = _currentQType;
+    final expect = qType == 'en2zh'
+        ? (w.meaning.trim().isEmpty ? w.word : w.meaning.trim())
+        : w.word;
+    final yours = practiceIsChoice(qType)
+        ? (_selectedChoice.trim().isEmpty ? '（空）' : _selectedChoice.trim())
+        : (_answer.text.trim().isEmpty ? '（空）' : _answer.text.trim());
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -582,16 +798,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            w.word,
+            expect,
+            textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 28,
+              fontSize: 24,
               fontWeight: FontWeight.w800,
               color: _correct ? AppColors.ok : AppColors.danger,
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            '你的作答：${_answer.text.trim().isEmpty ? '（空）' : _answer.text.trim()}',
+            '你的作答：$yours',
             style: TextStyle(color: AppColors.text2(context)),
           ),
         ],
@@ -620,7 +837,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         cursorColor: AppColors.primaryOf(context),
         decoration: InputDecoration(
           isDense: compact,
-          hintText: '输入英文单词',
+          hintText: _currentQType == 'listen' ? '听写英文拼写' : '输入英文拼写',
           hintStyle: TextStyle(
             color: AppColors.text3(context),
             fontSize: compact ? 14 : 15,
@@ -728,6 +945,47 @@ class _PracticeScreenState extends State<PracticeScreen> {
     );
   }
 
+  /// 选择题：发音 / 屏蔽 / 不会（点选项即提交）
+  Widget _buildChoiceQuizActions(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Builder(
+                builder: (context) {
+                  final word = _current?.word ?? '';
+                  return _GlassButton(
+                    label: '发音',
+                    iconWidget: SpeakIcon(word: word, size: 22),
+                    onTap: () => _speak(context),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _GlassButton(
+                label: '屏蔽',
+                icon: iconForTheme(context, 'pb'),
+                onTap: () => _blockCurrent(context),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _GradientButton(
+                label: '不会',
+                icon: 'assets/icons/icon-practice-frown.png',
+                warn: true,
+                onTap: () => _markUnknown(context),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   /// 专注模式：提示 / 发音 / 提交
   Widget _buildFocusQuizActions(BuildContext context) {
     return Row(
@@ -769,6 +1027,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   Widget _buildResult(BuildContext context) {
+    final typeStats = _sessionTypeStats;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
@@ -821,7 +1080,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                '本组正确',
+                '本轮完成 · $_sessionTypeLabel',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -830,10 +1090,55 @@ class _PracticeScreenState extends State<PracticeScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                '正确率 $_rate% · 错词入错题本（连对 $wrongClearStreak 次移出，屏蔽中 $wrongClearStreakBlocked 次）',
+                '正确率 $_rate%',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.text3(context)),
               ),
+              if (typeStats.length > 1) ...[
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    for (final t in typeStats)
+                      Container(
+                        width: 140,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.isDark(context)
+                              ? Colors.white.withValues(alpha: 0.06)
+                              : const Color(0xFFFFF8F2),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: _glassBorder(context)),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              '${t.ok}/${t.total}',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primaryOf(context),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              t.label,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.text3(context),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -841,7 +1146,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         _GradientButton(
           label: '再次抽记',
           icon: 'assets/icons/icon-practice-play.png',
-          onTap: () => setState(() => _phase = 'setup'),
+          onTap: _exitToSetup,
         ),
       ],
     );
@@ -1008,25 +1313,40 @@ class _PracticeScreenState extends State<PracticeScreen> {
         );
         return;
       }
+      final types = assignPracticeQuestionTypes(
+        count: words.length,
+        mode: _typeMode,
+        hasMeaning: words.map((w) => w.meaning.trim().isNotEmpty).toList(),
+        hasWord: words.map((w) => w.word.trim().isNotEmpty).toList(),
+      );
       setState(() {
         _list = words;
+        _qTypes = types;
+        _sessionTypes = practiceTypesForMode(_typeMode);
+        _byType
+          ..clear()
+          ..addAll({
+            'spell': (ok: 0, bad: 0),
+            'listen': (ok: 0, bad: 0),
+            'en2zh': (ok: 0, bad: 0),
+            'zh2en': (ok: 0, bad: 0),
+          });
         _baseCount = words.length;
         _index = 0;
         _score = 0;
         _pendingRetry.clear();
+        _pendingRetryTypes.clear();
         _phase = 'quiz';
         _revealed = false;
         _hint = '';
+        _selectedChoice = '';
+        _choices = [];
         _answer.clear();
         _currentExample = null;
         _checkInPending = !store.isCheckedInToday;
       });
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        // 进页不自动弹键盘，点输入框再弹
-        _focus.unfocus();
-        unawaited(_loadExampleForCurrent());
-        unawaited(_autoSpeakCurrent());
-      });
+      _focus.unfocus();
+      _prepareCurrentQuestion();
     } finally {
       if (mounted) setState(() => _starting = false);
     }
@@ -1196,10 +1516,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
     }
   }
 
-  /// 切题自动发音（失败不弹 Toast，避免打断答题）
+  /// 听写题切题自动发音（失败不弹 Toast）
   Future<void> _autoSpeakCurrent() async {
     final w = _current;
     if (w == null || _phase != 'quiz' || !mounted) return;
+    if (_currentQType != 'listen') return;
     final key = w.key;
     try {
       final api = context.read<ApiService>();
@@ -1228,18 +1549,137 @@ class _PracticeScreenState extends State<PracticeScreen> {
     }
   }
 
-  void _enqueueRetry(WordItem w) {
+  void _enqueueRetry(WordItem w, String qType) {
     if (_pendingRetry.any((e) => e.key == w.key)) return;
     _pendingRetry.add(w);
+    _pendingRetryTypes.add(qType);
+  }
+
+  void _noteByType(bool ok, String qType) {
+    final cur = _byType[qType] ?? (ok: 0, bad: 0);
+    _byType[qType] = ok
+        ? (ok: cur.ok + 1, bad: cur.bad)
+        : (ok: cur.ok, bad: cur.bad + 1);
+  }
+
+  List<({String id, String label, int ok, int total})> get _sessionTypeStats {
+    final labels = <String, String>{
+      for (final id in ['spell', 'listen', 'en2zh', 'zh2en'])
+        id: practiceQTypeLabel(id),
+    };
+    final preferred = _sessionTypes.isNotEmpty
+        ? _sessionTypes
+        : practiceTypesForMode(_typeMode);
+    return preferred
+        .map((id) {
+          final cell = _byType[id] ?? (ok: 0, bad: 0);
+          final total = cell.ok + cell.bad;
+          return (
+            id: id,
+            label: labels[id] ?? id,
+            ok: cell.ok,
+            total: total,
+          );
+        })
+        .where((t) => t.total > 0)
+        .toList();
+  }
+
+  String get _sessionTypeLabel {
+    final stats = _sessionTypeStats;
+    if (stats.isEmpty) return practiceModeLabel(_typeMode);
+    if (stats.length == 1) return stats.first.label;
+    return stats.map((t) => t.label).join(' · ');
+  }
+
+  List<String> _buildChoices(WordItem current, String qType) {
+    if (!practiceIsChoice(qType)) return const [];
+    final store = context.read<WordStore>();
+    final key = normalizeAnswer(current.word);
+    final fromRound = _list.where((w) {
+      final k = normalizeAnswer(w.word);
+      if (k.isEmpty || k == key) return false;
+      if (qType == 'en2zh') return w.meaning.trim().isNotEmpty;
+      return w.word.trim().isNotEmpty;
+    }).toList();
+    final fromAll = store.allWords.where((w) {
+      final k = normalizeAnswer(w.word);
+      if (k.isEmpty || k == key) return false;
+      if (qType == 'en2zh') return w.meaning.trim().isNotEmpty;
+      return w.word.trim().isNotEmpty;
+    }).toList();
+    final pool = [...fromRound, ...fromAll]..shuffle();
+    final seen = <String>{};
+    final distractors = <WordItem>[];
+    for (final w in pool) {
+      final k = normalizeAnswer(w.word);
+      if (k.isEmpty || seen.contains(k)) continue;
+      seen.add(k);
+      distractors.add(w);
+      if (distractors.length >= 3) break;
+    }
+    final correct = qType == 'en2zh'
+        ? current.meaning.trim()
+        : current.word.trim();
+    final options = distractors
+        .map((w) =>
+            qType == 'en2zh' ? w.meaning.trim() : w.word.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    final uniq = <String>[];
+    final seenOpt = <String>{};
+    for (final opt in [correct, ...options]) {
+      final k = opt.toLowerCase();
+      if (opt.isEmpty || seenOpt.contains(k)) continue;
+      seenOpt.add(k);
+      uniq.add(opt);
+      if (uniq.length >= 4) break;
+    }
+    uniq.shuffle();
+    return uniq;
+  }
+
+  void _prepareCurrentQuestion() {
+    if (!mounted) return;
+    final w = _current;
+    final qType = _currentQType;
+    final choices = w == null ? <String>[] : _buildChoices(w, qType);
+    setState(() {
+      _selectedChoice = '';
+      _choices = choices;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_loadExampleForCurrent());
+      if (qType == 'listen') {
+        unawaited(_autoSpeakCurrent());
+      }
+    });
+  }
+
+  Future<void> _startWithType(WordStore store, String mode) async {
+    if (_starting) return;
+    setState(() => _typeMode = mode);
+    unawaited(_persistTypeMode(mode));
+    await _start(store);
   }
 
   Future<void> _submit(BuildContext context) async {
     if (_revealed) return;
     final w = _current;
     if (w == null) return;
-    if (_answer.text.trim().isEmpty) return;
+    final qType = _currentQType;
     final store = context.read<WordStore>();
-    final ok = normalizeAnswer(_answer.text) == normalizeAnswer(w.word);
+    late final bool ok;
+    if (practiceIsChoice(qType)) {
+      final selected = _selectedChoice.trim();
+      if (selected.isEmpty) return;
+      final expect = qType == 'en2zh' ? w.meaning.trim() : w.word.trim();
+      ok = normalizeAnswer(selected) == normalizeAnswer(expect);
+    } else {
+      if (_answer.text.trim().isEmpty) return;
+      ok = normalizeAnswer(_answer.text) == normalizeAnswer(w.word);
+    }
     final firstPass = _index < _baseCount;
     HapticFeedback.lightImpact();
     _focus.unfocus();
@@ -1248,9 +1688,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
       _correct = ok;
       _enterFocusUi = false;
       _keyboardWasOpen = false;
-      // 首遍答对才计入本组正确分
       if (ok && firstPass) _score += 1;
-      if (!ok) _enqueueRetry(w);
+      _noteByType(ok, qType);
+      if (!ok) _enqueueRetry(w, qType);
     });
     await store.bumpPractice(w.word);
     if (ok) {
@@ -1260,10 +1700,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
     }
   }
 
+  Future<void> _selectChoice(BuildContext context, String opt) async {
+    if (_revealed || !practiceIsChoice(_currentQType)) return;
+    setState(() => _selectedChoice = opt);
+    await _submit(context);
+  }
+
   Future<void> _markUnknown(BuildContext context) async {
     if (_revealed) return;
     final w = _current;
     if (w == null) return;
+    final qType = _currentQType;
     final store = context.read<WordStore>();
     _focus.unfocus();
     setState(() {
@@ -1271,7 +1718,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
       _correct = false;
       _enterFocusUi = false;
       _keyboardWasOpen = false;
-      _enqueueRetry(w);
+      _noteByType(false, qType);
+      _enqueueRetry(w, qType);
     });
     await store.bumpPractice(w.word);
     await store.recordWrong(w);
@@ -1285,7 +1733,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
     if (!mounted) return;
     if (!store.isWordBlocked(w.word)) return;
     // 屏蔽：从待重练里去掉，再进入下一词 / 成绩
-    _pendingRetry.removeWhere((e) => e.key == w.key);
+    final ri = _pendingRetry.indexWhere((e) => e.key == w.key);
+    if (ri >= 0) {
+      _pendingRetry.removeAt(ri);
+      if (ri < _pendingRetryTypes.length) _pendingRetryTypes.removeAt(ri);
+    }
     _advanceAfterAnswer();
   }
 
@@ -1310,19 +1762,27 @@ class _PracticeScreenState extends State<PracticeScreen> {
     if (_atListEnd) {
       if (_pendingRetry.isNotEmpty) {
         final retry = List<WordItem>.from(_pendingRetry);
+        final retryTypes = List<String>.from(_pendingRetryTypes);
         setState(() {
           _list = [..._list, ...retry];
+          _qTypes = [..._qTypes, ...retryTypes];
           _pendingRetry.clear();
+          _pendingRetryTypes.clear();
           _index += 1;
           _revealed = false;
           _correct = false;
           _hint = '';
+          _selectedChoice = '';
+          _choices = [];
           _answer.clear();
           _currentExample = null;
-          _enterFocusUi = true;
+          _enterFocusUi = practiceIsSpellLike(_currentQType);
           _keyboardWasOpen = false;
         });
-        _prepareNextWordInput();
+        _prepareCurrentQuestion();
+        if (practiceIsSpellLike(_currentQType)) {
+          _prepareNextWordInput();
+        }
         return;
       }
       setState(() => _phase = 'result');
@@ -1336,12 +1796,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
       _revealed = false;
       _correct = false;
       _hint = '';
+      _selectedChoice = '';
+      _choices = [];
       _answer.clear();
       _currentExample = null;
-      _enterFocusUi = true;
+      _enterFocusUi = practiceIsSpellLike(_currentQType);
       _keyboardWasOpen = false;
     });
-    _prepareNextWordInput();
+    _prepareCurrentQuestion();
+    if (practiceIsSpellLike(_currentQType)) {
+      _prepareNextWordInput();
+    }
   }
 
   Future<void> _maybeShowCheckInSuccess() async {
@@ -1561,7 +2026,7 @@ class _Chip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 34,
+        height: 30,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected
@@ -1581,7 +2046,73 @@ class _Chip extends StatelessWidget {
           style: TextStyle(
             color: selected ? Colors.white : AppColors.text2(context),
             fontWeight: FontWeight.w700,
-            fontSize: 12,
+            fontSize: 11.5,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 点题型直接开练（与网页四宫格一致）
+class _TypeStartCard extends StatelessWidget {
+  const _TypeStartCard({
+    required this.title,
+    required this.desc,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String title;
+  final String desc;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: enabled ? 1 : 0.45,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(12),
+          child: Ink(
+            height: 64,
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: _glassFill(context),
+              border: Border.all(color: _glassBorder(context)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                    height: 1.2,
+                    color: AppColors.text(context),
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  desc,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1.25,
+                    color: AppColors.text3(context),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1598,6 +2129,7 @@ class _ModeCard extends StatelessWidget {
     this.disabled = false,
     this.onTap,
     this.iconSize = 22,
+    this.compact = false,
   });
 
   final String title;
@@ -1606,21 +2138,25 @@ class _ModeCard extends StatelessWidget {
   final bool selected;
   final bool disabled;
   final VoidCallback? onTap;
-  final double iconSize; // ✅ 新增
+  final double iconSize;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
+    final pad = compact
+        ? const EdgeInsets.fromLTRB(10, 10, 8, 10)
+        : const EdgeInsets.fromLTRB(14, 14, 12, 14);
     return Opacity(
       opacity: disabled ? 0.5 : 1,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(compact ? 12 : 16),
           child: Ink(
-            padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+            padding: pad,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(compact ? 12 : 16),
               color: selected
                   ? AppColors.primary.withValues(alpha: 0.14)
                   : _glassFill(context),
@@ -1638,31 +2174,33 @@ class _ModeCard extends StatelessWidget {
                   children: [
                     Image.asset(
                       icon,
-                      width: iconSize,   // ✅ 用参数
-                      height: iconSize,  // ✅ 用参数
+                      width: iconSize,
+                      height: iconSize,
                     ),
                     const Spacer(),
                     Icon(
                       Icons.chevron_right_rounded,
-                      size: 18,
+                      size: compact ? 16 : 18,
                       color: AppColors.text3(context),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: compact ? 6 : 12),
                 Text(
                   title,
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
-                    fontSize: 15,
+                    fontSize: compact ? 13.5 : 15,
                     color: AppColors.text(context),
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: compact ? 2 : 4),
                 Text(
                   desc,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: compact ? 11 : 12,
                     color: AppColors.text3(context),
                   ),
                 ),
