@@ -319,7 +319,7 @@ class ApiService {
     return null;
   }
 
-  /// 服务端抽记选题（权威排除屏蔽词）
+  /// 服务端练习选题（权威排除屏蔽词）
   Future<Map<String, dynamic>?> pickQuizRemote({
     required int count,
     bool wrongOnly = false,

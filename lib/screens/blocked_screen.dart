@@ -40,7 +40,7 @@ class BlockedScreen extends StatelessWidget {
       belowHeader: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Text(
-          '屏蔽期间不会出现在抽记训练中',
+          '屏蔽期间不会出现在练习中',
           style: TextStyle(
             fontSize: 12,
             color: AppColors.text3(context),
@@ -181,7 +181,7 @@ Future<void> showBlockWordDialog(
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '屏蔽期间不会出现在抽记训练中',
+                  '屏蔽期间不会出现在练习中',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,

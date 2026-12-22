@@ -133,7 +133,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     store.syncing
                         ? '同步中…'
                         : (store.lastError ??
-                            '从服务器拉取词库与抽记记录（与 UniApp 共用 API）'),
+                            '从服务器拉取词库与练习记录（与 UniApp 共用 API）'),
                   ),
                   trailing: const Icon(Icons.cloud_download_outlined),
                   onTap: store.syncing
@@ -181,7 +181,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 20),
           Text(
-            '本地缓存与 UniApp 不共享；抽记/排行通过同一 API 合并同步。\n键名：word_categories_v1 / word_daily_stats_v1',
+            '本地缓存与 UniApp 不共享；练习/排行通过同一 API 合并同步。\n键名：word_categories_v1 / word_daily_stats_v1',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: AppColors.text3(context),

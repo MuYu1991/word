@@ -101,7 +101,7 @@ class _RankScreenState extends State<RankScreen> {
                   children: [
                     _miniStat(context, '${added.length}', '新增'),
                     const SizedBox(width: 12),
-                    _miniStat(context, '${store.todayPracticedCount}', '抽记'),
+                    _miniStat(context, '${store.todayPracticedCount}', '练习'),
                     const SizedBox(width: 12),
                     _miniStat(context, '${rank.length}', '练词'),
                   ],
@@ -156,7 +156,7 @@ class _RankScreenState extends State<RankScreen> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        '${store.wrongCount} 个常错词，可单独加强抽记',
+                                        '${store.wrongCount} 个常错词，可单独加强练习',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: AppColors.text3(context),
@@ -177,12 +177,12 @@ class _RankScreenState extends State<RankScreen> {
                         open: _rankOpen,
                         onToggle: () =>
                             setState(() => _rankOpen = !_rankOpen),
-                        title: '今日抽记排行',
+                        title: '今日练习排行',
                         count: rank.length,
                         link: '查看历史',
                         onLink: () => _goHistory(context),
                         child: rank.isEmpty
-                            ? _empty('今天还没有抽记记录')
+                            ? _empty('今天还没有练习记录')
                             : Column(
                                 children: [
                                   for (var i = 0; i < rank.length; i++)

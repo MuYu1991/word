@@ -210,7 +210,7 @@ class _MineScreenState extends State<MineScreen> {
                             icon: 'assets/icons/ctb.png',
                             title: '错词本',
                             subtitle: store.wrongCount > 0
-                                ? '${store.wrongCount} 个待加强，可单独加强抽记'
+                                ? '${store.wrongCount} 个待加强，可单独加强练习'
                                 : '暂无待加强错词',
                             onTap: () => _go(const WrongbookScreen()),
                           ),

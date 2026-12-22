@@ -133,7 +133,7 @@ InputDecorationTheme _inputTheme({
     filled: true,
     fillColor: fill,
     hintStyle: TextStyle(color: hint, fontSize: 14, fontWeight: FontWeight.w400),
-    // 与词库 / 抽记输入框统一（约 UniApp 88rpx）
+    // 与词库 / 练习输入框统一（约 UniApp 88rpx）
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     isDense: false,
     border: outline(border),

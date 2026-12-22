@@ -37,7 +37,7 @@ class AppTabBar extends StatelessWidget {
       activeDark: 'assets/tabs/tab-vocab-active-dark.png',
     ),
     (
-      label: '抽记',
+      label: '练习',
       icon: 'assets/tabs/tab-practice.png',
       active: 'assets/tabs/tab-practice-active.png',
       activeDark: 'assets/tabs/tab-practice-active-dark.png',

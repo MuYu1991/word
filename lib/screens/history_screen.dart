@@ -23,7 +23,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   static const _tabs = [
     ('all', '全部'),
     ('added', '新增'),
-    ('practice', '抽记'),
+    ('practice', '练习'),
   ];
 
   @override
@@ -43,8 +43,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
     final tip = switch (_tab) {
       'added' => '按日期查看每天新增的单词',
-      'practice' => '按日期查看每天的抽记记录',
-      _ => '按日期查看过去的新增与抽记记录',
+      'practice' => '按日期查看每天的练习记录',
+      _ => '按日期查看过去的新增与练习记录',
     };
 
     return SecondaryScaffold(
@@ -98,7 +98,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               child: Text(
                 _tab == 'added'
                     ? '暂无新增记录'
-                    : (_tab == 'practice' ? '暂无抽记记录' : '暂无历史'),
+                    : (_tab == 'practice' ? '暂无练习记录' : '暂无历史'),
                 style: TextStyle(color: AppColors.text3(context)),
               ),
             )

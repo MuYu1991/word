@@ -90,8 +90,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
   bool _custom = false;
   bool _wrongOnly = false;
   bool _starting = false;
-  /// all | spell | listen | choice（与网页一致）
-  String _typeMode = 'all';
+  /// spell | listen | en2zh | zh2en（与网页一致）
+  String _typeMode = 'spell';
   /// 拼写题音标：默认隐藏
   bool _showPhonetic = false;
 
@@ -150,11 +150,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
       final show = prefs.getString(_prefShowPhonetic) == '1';
       if (!mounted) return;
       setState(() {
-        if (mode == 'all' ||
-            mode == 'spell' ||
+        if (mode == 'spell' ||
             mode == 'listen' ||
-            mode == 'choice') {
+            mode == 'en2zh' ||
+            mode == 'zh2en') {
           _typeMode = mode;
+        } else if (mode == 'all') {
+          _typeMode = 'spell';
+        } else if (mode == 'choice') {
+          _typeMode = 'en2zh';
         }
         _showPhonetic = show;
       });
@@ -256,7 +260,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     if (_phase == 'setup') {
       return PageHeader(
         badge: 'Practice',
-        title: '抽记训练',
+        title: '练习',
         quoteSlot: QuoteSlots.practice,
         titleTrailing: _streakChip(context, store),
         stats: [
@@ -268,7 +272,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     if (_phase == 'quiz') {
       return PageHeader(
         badge: 'Practice',
-        title: '单词抽记',
+        title: '单词练习',
         quoteSlot: QuoteSlots.practice,
         trailing: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -317,7 +321,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
             Expanded(
               child: _ModeCard(
                 title: '全部词库',
-                desc: '覆盖优先抽记',
+                desc: '覆盖优先练习',
                 icon: iconForTheme(context, 'book'),
                 selected: !_wrongOnly,
                 iconSize: 20,
@@ -1144,7 +1148,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         ),
         const SizedBox(height: 18),
         _GradientButton(
-          label: '再次抽记',
+          label: '再次练习',
           icon: 'assets/icons/icon-practice-play.png',
           onTap: _exitToSetup,
         ),
@@ -1516,22 +1520,37 @@ class _PracticeScreenState extends State<PracticeScreen> {
     }
   }
 
-  /// 听写题切题自动发音（失败不弹 Toast）
+  /// 拼写 / 听写切题自动发音（失败不弹 Toast；与网页一致）
   Future<void> _autoSpeakCurrent() async {
     final w = _current;
     if (w == null || _phase != 'quiz' || !mounted) return;
-    if (_currentQType != 'listen') return;
+    if (!practiceIsSpellLike(_currentQType)) return;
+    final word = w.word.trim();
+    if (word.isEmpty) return;
     final key = w.key;
+    final qType = _currentQType;
     try {
       final api = context.read<ApiService>();
       await context.read<AudioService>().playWord(
-            w.word,
+            word,
             apiBase: api.base,
           );
     } catch (_) {
       // 自动播放静默失败；用户仍可点「发音」重试
     }
-    if (!mounted || _current?.key != key) return;
+    if (!mounted || _current?.key != key || _currentQType != qType) return;
+  }
+
+  void _scheduleAutoSpeak() {
+    final w = _current;
+    final qType = _currentQType;
+    if (w == null || !practiceIsSpellLike(qType)) return;
+    final key = w.key;
+    Future<void>.delayed(const Duration(milliseconds: 320), () {
+      if (!mounted || _phase != 'quiz' || _revealed) return;
+      if (_current?.key != key || _currentQType != qType) return;
+      unawaited(_autoSpeakCurrent());
+    });
   }
 
   Future<void> _speak(BuildContext context) async {
@@ -1651,9 +1670,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(_loadExampleForCurrent());
-      if (qType == 'listen') {
-        unawaited(_autoSpeakCurrent());
-      }
+      _scheduleAutoSpeak();
     });
   }
 
@@ -1748,8 +1765,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
   void _prepareNextWordInput() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      unawaited(_loadExampleForCurrent());
-      unawaited(_autoSpeakCurrent());
       _focus.requestFocus();
       // 输入框刚挂回树上时再抢一次焦点，避免偶发弹不出键盘
       WidgetsBinding.instance.addPostFrameCallback((_) {

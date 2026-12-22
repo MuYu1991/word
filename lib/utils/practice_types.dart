@@ -2,23 +2,23 @@
 library;
 
 const kPracticeTypeModes = <({String id, String title, String desc})>[
-  (id: 'all', title: '综合', desc: '拼写、听写、选择轮换'),
   (id: 'spell', title: '拼写', desc: '看中文，写英文'),
   (id: 'listen', title: '听写', desc: '听发音，写英文'),
-  (id: 'choice', title: '选择', desc: '英选中 / 中选英'),
+  (id: 'en2zh', title: '英选中', desc: '看英文，选中文'),
+  (id: 'zh2en', title: '中选英', desc: '看中文，选英文'),
 ];
 
 List<String> practiceTypesForMode(String mode) {
   switch (mode) {
-    case 'spell':
-      return const ['spell'];
     case 'listen':
       return const ['listen'];
-    case 'choice':
-      return const ['en2zh', 'zh2en'];
-    case 'all':
+    case 'en2zh':
+      return const ['en2zh'];
+    case 'zh2en':
+      return const ['zh2en'];
+    case 'spell':
     default:
-      return const ['spell', 'listen', 'en2zh', 'zh2en'];
+      return const ['spell'];
   }
 }
 

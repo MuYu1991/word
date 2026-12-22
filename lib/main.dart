@@ -160,7 +160,7 @@ class _WordAppState extends State<WordApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: '抽记',
+      title: '练习',
       debugShowCheckedModeBanner: false,
       // 强制中文：粘贴/复制/全选等系统文案
       locale: const Locale('zh', 'CN'),

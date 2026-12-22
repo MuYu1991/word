@@ -77,11 +77,11 @@ class WordStore extends ChangeNotifier {
   int get blockedActiveCount =>
       blockedMap.values.where((m) => m['active'] == true).length;
 
-  /// 抽记可用词数（排除当前有效屏蔽）
+  /// 练习可用词数（排除当前有效屏蔽）
   int get quizPoolCount =>
       allWords.where((w) => !isWordBlocked(w.word)).length;
 
-  /// 错词抽记可用数（含屏蔽中的错词，便于清错词本）
+  /// 错词练习可用数（含屏蔽中的错词，便于清错词本）
   int get wrongQuizPoolCount => wrongMap.keys
       .where((k) => findWord(k) != null)
       .length;
@@ -732,7 +732,7 @@ class WordStore extends ChangeNotifier {
     return null;
   }
 
-  /// 服务端抽记选题。普通模式排除屏蔽词；错词模式保留屏蔽中的错词以便清本。
+  /// 服务端练习选题。普通模式排除屏蔽词；错词模式保留屏蔽中的错词以便清本。
   Future<List<WordItem>> pickQuiz(int count, {bool wrongOnly = false}) async {
     try {
       final remote = await api.pickQuizRemote(
@@ -813,7 +813,7 @@ class WordStore extends ChangeNotifier {
     try {
       await markCheckInIfNeeded();
     } catch (_) {}
-    // 抽记记录推到服务器，供 UniApp 合并
+    // 练习记录推到服务器，供 UniApp 合并
     try {
       await saveToRemote();
     } catch (_) {}

@@ -114,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          '抽记',
+                          '练习',
                           style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
