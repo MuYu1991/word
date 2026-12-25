@@ -20,7 +20,7 @@ const _deletedKey = 'word_deleted_v1';
 const _checkInSuccessShownKey = 'word_checkin_success_shown_v1';
 const _checkInRemindShownKey = 'word_checkin_remind_shown_v1';
 const _authSessionKey = 'word_auth_session_v1';
-/// 错词本：连续答对这么多次才移出
+/// 错词本：连续答对这么多次才移出 
 const wrongClearStreak = 5;
 
 /// 已在屏蔽词中的错词：连对次数更少即可移出（便于清错词本）
