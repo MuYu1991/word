@@ -8,8 +8,30 @@ import '../widgets/center_toast.dart';
 import '../widgets/page_header.dart';
 import '../widgets/secondary_scaffold.dart';
 
-class BlockedScreen extends StatelessWidget {
+class BlockedScreen extends StatefulWidget {
   const BlockedScreen({super.key});
+
+  @override
+  State<BlockedScreen> createState() => _BlockedScreenState();
+}
+
+class _BlockedScreenState extends State<BlockedScreen> {
+  /// `active` | `expired`
+  late String _tab;
+
+  @override
+  void initState() {
+    super.initState();
+    _tab = 'active';
+    // 打开时若无未过期仅有已过期，切到已过期（与网页一致）
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final s = context.read<WordStore>();
+      if (s.blockedActiveCount <= 0 && s.blockedExpiredCount > 0) {
+        setState(() => _tab = 'expired');
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,32 +47,66 @@ class BlockedScreen extends StatelessWidget {
       final u = (e.value['unblockAt'] as num?)?.toInt() ?? 0;
       return u <= 0 || u > now;
     }).toList();
+    final expired = items.where((e) {
+      final u = (e.value['unblockAt'] as num?)?.toInt() ?? 0;
+      return u > 0 && u <= now;
+    }).toList();
+    final visible = _tab == 'expired' ? expired : active;
 
     return SecondaryScaffold(
       header: AppNavBar(
         title: '屏蔽词',
-        subtitle: '生效中 ${active.length}',
+        subtitle: _tab == 'expired'
+            ? '已过期 ${expired.length}'
+            : '未过期 ${active.length}',
         trailing: HeaderStatsCard(
           stats: [
-            PageHeaderStat('${active.length}', '屏蔽中'),
-            PageHeaderStat('${items.length}', '记录'),
+            PageHeaderStat('${active.length}', '未过期'),
+            PageHeaderStat('${expired.length}', '已过期'),
           ],
         ),
       ),
       belowHeader: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: Text(
-          '屏蔽期间不会出现在练习中',
-          style: TextStyle(
-            fontSize: 12,
-            color: AppColors.text3(context),
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: _BlockedTabChip(
+                    label: '未过期 · ${active.length}',
+                    selected: _tab == 'active',
+                    onTap: () => setState(() => _tab = 'active'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _BlockedTabChip(
+                    label: '已过期 · ${expired.length}',
+                    selected: _tab == 'expired',
+                    onTap: () => setState(() => _tab = 'expired'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _tab == 'expired'
+                  ? '已到期不再排除练习，可解除清理'
+                  : '屏蔽期间不会出现在练习中',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.text3(context),
+              ),
+            ),
+          ],
         ),
       ),
-      body: items.isEmpty
+      body: visible.isEmpty
           ? Center(
               child: Text(
-                '暂无屏蔽词\n在单词详情里可设置屏蔽天数',
+                _tab == 'expired' ? '暂无已过期屏蔽词' : '暂无未过期屏蔽词',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: AppColors.text3(context),
@@ -60,10 +116,10 @@ class BlockedScreen extends StatelessWidget {
             )
           : ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              itemCount: items.length,
+              itemCount: visible.length,
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, i) {
-                final e = items[i];
+                final e = visible[i];
                 final meta = e.value;
                 final unblockAt = (meta['unblockAt'] as num?)?.toInt() ?? 0;
                 final days = (meta['days'] as num?)?.toInt() ?? 0;
@@ -89,7 +145,7 @@ class BlockedScreen extends StatelessWidget {
                     subtitle: Text(
                       activeItem
                           ? '屏蔽 $days 天 · 剩余约 $left 天'
-                          : '已到期，可重新屏蔽或忽略',
+                          : '已到期',
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColors.text3(context),
@@ -134,11 +190,60 @@ class BlockedScreen extends StatelessWidget {
   }
 }
 
+class _BlockedTabChip extends StatelessWidget {
+  const _BlockedTabChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = AppColors.primaryOf(context);
+    return Material(
+      color: selected
+          ? primary.withValues(alpha: 0.14)
+          : (AppColors.isDark(context)
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.white.withValues(alpha: 0.78)),
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected
+                  ? primary
+                  : AppColors.border(context).withValues(alpha: 0.9),
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: selected ? primary : AppColors.text2(context),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 Future<void> showBlockWordDialog(
   BuildContext context, {
   required String word,
 }) async {
-  const presets = [7, 14, 30,60];
+  const presets = [7, 14, 30, 60];
   final days = await showGeneralDialog<int>(
     context: context,
     barrierDismissible: true,

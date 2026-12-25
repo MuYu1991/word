@@ -26,6 +26,9 @@ const wrongClearStreak = 5;
 /// 已在屏蔽词中的错词：连对次数更少即可移出（便于清错词本）
 const wrongClearStreakBlocked = 2;
 
+/// 高频错词：累计打错次数阈值（与网页 practiceWrongHotMin 一致）
+const wrongHotMin = 3;
+
 class WordStore extends ChangeNotifier {
   WordStore(this.api);
 
@@ -77,6 +80,14 @@ class WordStore extends ChangeNotifier {
   int get blockedActiveCount =>
       blockedMap.values.where((m) => m['active'] == true).length;
 
+  int get blockedExpiredCount {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return blockedMap.values.where((m) {
+      final u = (m['unblockAt'] as num?)?.toInt() ?? 0;
+      return u > 0 && u <= now;
+    }).length;
+  }
+
   /// 练习可用词数（排除当前有效屏蔽）
   int get quizPoolCount =>
       allWords.where((w) => !isWordBlocked(w.word)).length;
@@ -85,6 +96,27 @@ class WordStore extends ChangeNotifier {
   int get wrongQuizPoolCount => wrongMap.keys
       .where((k) => findWord(k) != null)
       .length;
+
+  /// 高频错词可练数（错次 ≥ [wrongHotMin]）
+  int get wrongHotQuizPoolCount => wrongMap.entries
+      .where((e) => e.value.wrongCount >= wrongHotMin && findWord(e.key) != null)
+      .length;
+
+  int get hotWrongCount =>
+      wrongMap.values.where((m) => m.wrongCount >= wrongHotMin).length;
+
+  bool isWrongHot(String word) {
+    final m = wrongMap[word.trim().toLowerCase()];
+    if (m == null) return false;
+    return m.wrongCount >= wrongHotMin;
+  }
+
+  /// 当前词在错词本中的展示状态（练习页 tag）
+  ({int wrongCount, bool hot})? wrongMetaFor(String word) {
+    final m = wrongMap[word.trim().toLowerCase()];
+    if (m == null || m.wrongCount <= 0) return null;
+    return (wrongCount: m.wrongCount, hot: m.wrongCount >= wrongHotMin);
+  }
 
   /// 该错词移出所需连对次数（屏蔽中为 [wrongClearStreakBlocked]）
   int wrongClearNeed(String word) =>
@@ -733,7 +765,15 @@ class WordStore extends ChangeNotifier {
   }
 
   /// 服务端练习选题。普通模式排除屏蔽词；错词模式保留屏蔽中的错词以便清本。
-  Future<List<WordItem>> pickQuiz(int count, {bool wrongOnly = false}) async {
+  /// [hotOnly] 仅抽高频错词（错次 ≥ [wrongHotMin]），走本地池（与网页一致）。
+  Future<List<WordItem>> pickQuiz(
+    int count, {
+    bool wrongOnly = false,
+    bool hotOnly = false,
+  }) async {
+    if (wrongOnly && hotOnly) {
+      return _pickHotWrongQuiz(count);
+    }
     try {
       final remote = await api.pickQuizRemote(
         count: count,
@@ -767,6 +807,29 @@ class WordStore extends ChangeNotifier {
     } catch (_) {
       return _pickQuizLocal(count, wrongOnly: wrongOnly);
     }
+  }
+
+  /// 仅高频错词：按错次降序取本地池
+  List<WordItem> _pickHotWrongQuiz(int count) {
+    final entries = wrongMap.entries
+        .where((e) => e.value.wrongCount >= wrongHotMin)
+        .toList()
+      ..sort((a, b) {
+        final c = b.value.wrongCount.compareTo(a.value.wrongCount);
+        if (c != 0) return c;
+        return b.value.lastWrongAt.compareTo(a.value.lastWrongAt);
+      });
+    final selected = <WordItem>[];
+    for (final e in entries) {
+      if (selected.length >= count) break;
+      final w = findWord(e.key);
+      if (w != null) selected.add(w);
+    }
+    quizRecent = rememberQuizWords(selected, quizRecent);
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setString(_quizRecentKey, jsonEncode(quizRecent));
+    });
+    return selected;
   }
 
   List<WordItem> _pickQuizLocal(int count, {bool wrongOnly = false}) {

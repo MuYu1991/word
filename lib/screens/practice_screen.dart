@@ -19,7 +19,6 @@ import '../widgets/check_in_dialog.dart';
 import '../widgets/page_header.dart';
 import '../widgets/speak_icon.dart';
 import 'blocked_screen.dart';
-import 'wrongbook_screen.dart';
 
 Widget _streakChip(BuildContext context, WordStore store) {
   final streak = store.checkInStreak;
@@ -89,6 +88,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
   int _count = 10;
   bool _custom = false;
   bool _wrongOnly = false;
+  /// 错词加强下仅练高频（错次 ≥ wrongHotMin）
+  bool _wrongHotOnly = false;
   bool _starting = false;
   /// spell | listen | en2zh | zh2en（与网页一致）
   String _typeMode = 'spell';
@@ -277,7 +278,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
         trailing: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            HeaderLinkChip(label: '结束', onTap: _exitToSetup),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                HeaderLinkChip(label: '屏蔽词', onTap: _openBlockedScreen),
+                const SizedBox(width: 6),
+                HeaderLinkChip(label: '结束', onTap: _exitToSetup),
+              ],
+            ),
             const SizedBox(height: 8),
             HeaderStatsCard(
               stats: [
@@ -310,8 +318,29 @@ class _PracticeScreenState extends State<PracticeScreen> {
     );
   }
 
+  int _poolMax(WordStore store) {
+    if (!_wrongOnly) return store.quizPoolCount;
+    if (_wrongHotOnly) return store.wrongHotQuizPoolCount;
+    return store.wrongQuizPoolCount;
+  }
+
+  void _setWrongScope({required bool hotOnly}) {
+    final store = context.read<WordStore>();
+    var nextHot = hotOnly;
+    if (nextHot && store.hotWrongCount <= 0) {
+      nextHot = false;
+      showCenterToast(context, message: '暂无高频错词');
+    }
+    setState(() {
+      _wrongOnly = true;
+      _wrongHotOnly = nextHot;
+      final pool = _poolMax(store);
+      if (_count > pool && pool > 0) _count = pool;
+    });
+  }
+
   Widget _buildSetup(BuildContext context, WordStore store) {
-    final pool = _wrongOnly ? store.wrongQuizPoolCount : store.quizPoolCount;
+    final pool = _poolMax(store);
     final canStart = !_starting && store.ready && pool > 0;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
@@ -321,12 +350,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
             Expanded(
               child: _ModeCard(
                 title: '全部词库',
-                desc: '覆盖优先练习',
+                desc: '排除有效屏蔽词',
                 icon: iconForTheme(context, 'book'),
                 selected: !_wrongOnly,
                 iconSize: 20,
                 compact: true,
-                onTap: () => setState(() => _wrongOnly = false),
+                onTap: () => setState(() {
+                  _wrongOnly = false;
+                  _wrongHotOnly = false;
+                }),
               ),
             ),
             const SizedBox(width: 8),
@@ -343,11 +375,37 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 disabled: store.wrongCount == 0,
                 onTap: store.wrongCount == 0
                     ? null
-                    : () => setState(() => _wrongOnly = true),
+                    : () => _setWrongScope(hotOnly: false),
               ),
             ),
           ],
         ),
+        if (_wrongOnly) ...[
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _Chip(
+                  label: '全部错词',
+                  selected: !_wrongHotOnly,
+                  onTap: () => _setWrongScope(hotOnly: false),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _Chip(
+                  label: store.hotWrongCount > 0
+                      ? '仅高频 (${store.hotWrongCount})'
+                      : '仅高频',
+                  selected: _wrongHotOnly,
+                  onTap: store.hotWrongCount <= 0
+                      ? null
+                      : () => _setWrongScope(hotOnly: true),
+                ),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 8),
         _GlassCard(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -372,9 +430,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
                   ),
                   const Spacer(),
                   Text(
-                    _wrongOnly
-                        ? '上限 $pool（错词本）'
-                        : '上限 $pool',
+                    _wrongOnly && _wrongHotOnly
+                        ? '上限 $pool（高频错词）'
+                        : (_wrongOnly
+                            ? '上限 $pool（错词本）'
+                            : '上限 $pool（${store.totalCount} − 屏蔽 ${store.blockedActiveCount}）'),
                     style: TextStyle(
                       fontSize: 11,
                       color: AppColors.text3(context),
@@ -436,6 +496,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
             children: [
               Expanded(
                 child: _TypeStartCard(
+                  icon: _practiceTypeIcon(context, kPracticeTypeModes[i].id),
                   title: kPracticeTypeModes[i].title,
                   desc: _starting && _typeMode == kPracticeTypeModes[i].id
                       ? '准备中…'
@@ -448,6 +509,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: _TypeStartCard(
+                  icon: _practiceTypeIcon(
+                      context, kPracticeTypeModes[i + 1].id),
                   title: kPracticeTypeModes[i + 1].title,
                   desc: _starting &&
                           _typeMode == kPracticeTypeModes[i + 1].id
@@ -461,20 +524,20 @@ class _PracticeScreenState extends State<PracticeScreen> {
             ],
           ),
         ],
-        if (store.wrongCount > 0) ...[
-          const SizedBox(height: 12),
-          _GlassButton(
-            label: '打开错词本',
-            height: 40,
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const WrongbookScreen()),
-              );
-            },
-          ),
-        ],
       ],
     );
+  }
+
+  /// 题型图标：浅色 write/listen/en-zh/zh-en；深色用 *-black
+  String _practiceTypeIcon(BuildContext context, String typeId) {
+    final name = switch (typeId) {
+      'listen' => 'listen',
+      'en2zh' => 'en-zh',
+      'zh2en' => 'zh-en',
+      _ => 'write',
+    };
+    final suffix = AppColors.isDark(context) ? '-black' : '';
+    return 'assets/icons/$name$suffix.png';
   }
 
   Widget _buildQuiz(BuildContext context) {
@@ -552,6 +615,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
         (isSpell
             ? (_showPhonetic || _revealed)
             : (qType == 'en2zh' || (isListen && _revealed)));
+    final wrongMeta = context.watch<WordStore>().wrongMetaFor(w.word);
+    final showPhoneticRow = (isSpell && w.phonetic.trim().isNotEmpty) ||
+        showPhonetic ||
+        wrongMeta != null;
 
     String promptText;
     if (isListen) {
@@ -605,51 +672,60 @@ class _PracticeScreenState extends State<PracticeScreen> {
               color: AppColors.text(context),
             ),
           ),
-          if (isSpell && w.phonetic.trim().isNotEmpty) ...[
+          if (showPhoneticRow) ...[
             const SizedBox(height: 10),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                TextButton(
-                  onPressed: () {
-                    setState(() => _showPhonetic = !_showPhonetic);
-                    unawaited(_persistShowPhonetic(_showPhonetic));
-                  },
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primaryOf(context),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    minimumSize: const Size(0, 32),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Text(
-                    _showPhonetic ? '隐藏音标' : '显示音标',
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
+                if (isSpell && w.phonetic.trim().isNotEmpty) ...[
+                  TextButton(
+                    onPressed: () {
+                      setState(() => _showPhonetic = !_showPhonetic);
+                      unawaited(_persistShowPhonetic(_showPhonetic));
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.primaryOf(context),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text(
+                      _showPhonetic ? '隐藏音标' : '显示音标',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                if (showPhonetic) ...[
-                  const SizedBox(width: 8),
+                  if (showPhonetic) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        w.phonetic,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColors.text3(context),
+                        ),
+                      ),
+                    ),
+                  ],
+                ] else if (showPhonetic) ...[
                   Flexible(
                     child: Text(
                       w.phonetic,
                       style: TextStyle(
                         fontSize: 15,
-                        color: AppColors.text3(context),
+                        color: AppColors.primaryOf(context),
                       ),
                     ),
                   ),
+                ] else
+                  const Spacer(),
+                if (wrongMeta != null) ...[
+                  const SizedBox(width: 8),
+                  _PracticeWrongTag(hot: wrongMeta.hot),
                 ],
               ],
-            ),
-          ] else if (showPhonetic) ...[
-            const SizedBox(height: 10),
-            Text(
-              w.phonetic,
-              style: TextStyle(
-                fontSize: 15,
-                color: AppColors.primaryOf(context),
-              ),
             ),
           ],
           if (_hint.isNotEmpty && !_revealed && practiceIsSpellLike(qType)) ...[
@@ -1164,9 +1240,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final nextLen = (_hint.length + 1).clamp(1, word.length);
     setState(() => _hint = word.substring(0, nextLen));
   }
+  Future<void> _openBlockedScreen() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const BlockedScreen()),
+    );
+  }
+
   Future<void> _openCustom(BuildContext context, WordStore store) async {
     // 上限按可抽词库（已排除屏蔽），避免 846 总词但实际只剩未屏蔽可练
-    final pool = _wrongOnly ? store.wrongQuizPoolCount : store.quizPoolCount;
+    final pool = _poolMax(store);
     final max = pool.clamp(1, 9999);
     final controller = TextEditingController(text: '$_count');
     final ok = await showDialog<bool>(
@@ -1307,13 +1389,24 @@ class _PracticeScreenState extends State<PracticeScreen> {
   Future<void> _start(WordStore store) async {
     setState(() => _starting = true);
     try {
-      // 抽词在服务端完成，强制排除有效屏蔽词
-      final words = await store.pickQuiz(_count, wrongOnly: _wrongOnly);
+      if (_wrongOnly && _wrongHotOnly && store.hotWrongCount <= 0) {
+        if (!mounted) return;
+        showCenterToast(context, message: '暂无高频错词');
+        return;
+      }
+      // 抽词在服务端完成，强制排除有效屏蔽词；仅高频走本地池
+      final words = await store.pickQuiz(
+        _count,
+        wrongOnly: _wrongOnly,
+        hotOnly: _wrongOnly && _wrongHotOnly,
+      );
       if (words.isEmpty) {
         if (!mounted) return;
         showCenterToast(
           context,
-          message: _wrongOnly ? '错词本为空' : '词库为空',
+          message: _wrongOnly
+              ? (_wrongHotOnly ? '暂无高频错词' : '错词本为空')
+              : '词库为空',
         );
         return;
       }
@@ -2038,31 +2131,63 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 30,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.primaryOf(context)
-              : (AppColors.isDark(context)
-                  ? Colors.white.withValues(alpha: 0.06)
-                  : AppColors.chip(context)),
-          borderRadius: BorderRadius.circular(999),
-          border: selected
-              ? null
-              : Border.all(color: _glassBorder(context)),
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: selected ? Colors.white : AppColors.text2(context),
-            fontWeight: FontWeight.w700,
-            fontSize: 11.5,
+    final enabled = onTap != null;
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 30,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.primaryOf(context)
+                : (AppColors.isDark(context)
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : AppColors.chip(context)),
+            borderRadius: BorderRadius.circular(999),
+            border: selected
+                ? null
+                : Border.all(color: _glassBorder(context)),
           ),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: selected ? Colors.white : AppColors.text2(context),
+              fontWeight: FontWeight.w700,
+              fontSize: 11.5,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PracticeWrongTag extends StatelessWidget {
+  const _PracticeWrongTag({required this.hot});
+
+  final bool hot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: hot
+            ? AppColors.primaryOf(context)
+            : AppColors.accent.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        hot ? '高频错词' : '错词',
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          height: 1.2,
+          color: hot ? Colors.white : const Color(0xFF9A3412),
         ),
       ),
     );
@@ -2072,12 +2197,14 @@ class _Chip extends StatelessWidget {
 /// 点题型直接开练（与网页四宫格一致）
 class _TypeStartCard extends StatelessWidget {
   const _TypeStartCard({
+    required this.icon,
     required this.title,
     required this.desc,
     required this.enabled,
     required this.onTap,
   });
 
+  final String icon;
   final String title;
   final String desc;
   final bool enabled;
@@ -2100,30 +2227,43 @@ class _TypeStartCard extends StatelessWidget {
               color: _glassFill(context),
               border: Border.all(color: _glassBorder(context)),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Row(
               children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                    height: 1.2,
-                    color: AppColors.text(context),
-                  ),
+                Image.asset(
+                  icon,
+                  width: 28,
+                  height: 28,
+                  filterQuality: FilterQuality.medium,
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  desc,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    height: 1.25,
-                    color: AppColors.text3(context),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          height: 1.2,
+                          color: AppColors.text(context),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        desc,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          height: 1.25,
+                          color: AppColors.text3(context),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
