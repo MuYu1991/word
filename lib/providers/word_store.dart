@@ -20,6 +20,7 @@ const _deletedKey = 'word_deleted_v1';
 const _checkInSuccessShownKey = 'word_checkin_success_shown_v1';
 const _checkInRemindShownKey = 'word_checkin_remind_shown_v1';
 const _authSessionKey = 'word_auth_session_v1';
+const _practiceRoundKey = 'word_practice_round_v1';
 /// 错词本：连续答对这么多次才移出 
 const wrongClearStreak = 5;
 
@@ -67,6 +68,10 @@ class WordStore extends ChangeNotifier {
   bool _wrongPushing = false;
   bool _wrongDirty = false;
   bool _checkInPushing = false;
+  /// 本轮练习次数/日统计有本地变更，待回合结束再 save
+  bool _practicePersistDirty = false;
+  /// 本轮需要补打卡（回合结束再请求）
+  bool _practiceNeedCheckIn = false;
   String? lastError;
 
   List<WordItem> get allWords => [
@@ -568,11 +573,80 @@ class WordStore extends ChangeNotifier {
       }
       await _clearLocalWrongPrefs();
     } catch (e) {
+      _wrongDirty = true;
       lastError = '$e';
       notifyListeners();
       rethrow;
     } finally {
       _wrongPushing = false;
+    }
+  }
+
+  /// 开练词单写入本地暂存（对齐网页 sessionStorage）
+  Future<void> cachePracticeRoundWords(
+    List<WordItem> words, {
+    String mode = 'spell',
+    bool wrongOnly = false,
+    bool hotOnly = false,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _practiceRoundKey,
+        jsonEncode({
+          'at': DateTime.now().millisecondsSinceEpoch,
+          'mode': mode,
+          'wrongOnly': wrongOnly,
+          'hotOnly': hotOnly,
+          'words': words.map((w) => w.toJson()).toList(),
+        }),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> clearPracticeRoundCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_practiceRoundKey);
+    } catch (_) {}
+  }
+
+  /// 回合结束统一入库：打卡 + 错词本 + 词库练习次数（对齐网页）
+  Future<void> flushPracticeRoundPersist() async {
+    final needCheckIn = _practiceNeedCheckIn;
+    final needWrong = _wrongDirty;
+    final needSave = _practicePersistDirty;
+    if (!needCheckIn && !needWrong && !needSave) {
+      await clearPracticeRoundCache();
+      return;
+    }
+    _practiceNeedCheckIn = false;
+    _practicePersistDirty = false;
+    try {
+      if (needCheckIn) {
+        try {
+          await markCheckInIfNeeded();
+        } catch (_) {}
+      }
+      if (needWrong) {
+        await _pushWrongBook();
+      }
+      if (needSave) {
+        final prefs = await SharedPreferences.getInstance();
+        await _persistCategories(prefs);
+        await prefs.setString(_dailyStatsKey, jsonEncode(dailyStats));
+        try {
+          await saveToRemote();
+        } catch (_) {}
+      }
+      await clearPracticeRoundCache();
+    } catch (e) {
+      if (needWrong) _wrongDirty = true;
+      if (needSave) _practicePersistDirty = true;
+      if (needCheckIn && !isCheckedInToday) _practiceNeedCheckIn = true;
+      lastError = '$e';
+      notifyListeners();
+      rethrow;
     }
   }
 
@@ -853,13 +927,16 @@ class WordStore extends ChangeNotifier {
     return selected;
   }
 
-  Future<void> bumpPractice(String word, {int delta = 1}) async {
+  /// 本地累加练习次数 / 日统计；不打接口，回合结束再 save + 打卡
+  void bumpPractice(String word, {int delta = 1}) {
     final key = word.trim().toLowerCase();
     final now = DateTime.now().millisecondsSinceEpoch;
+    var found = false;
     categories = categories.map((cat) {
       return cat.copyWith(
         words: cat.words.map((w) {
           if (w.key != key) return w;
+          found = true;
           return w.copyWith(
             practiceCount: (w.practiceCount + delta).clamp(0, 1 << 30),
             updatedAt: now,
@@ -868,21 +945,13 @@ class WordStore extends ChangeNotifier {
       );
     }).toList();
     _bumpDailyPractice(key);
-    final prefs = await SharedPreferences.getInstance();
-    await _persistCategories(prefs);
-    await prefs.setString(_dailyStatsKey, jsonEncode(dailyStats));
+    if (found) _practicePersistDirty = true;
+    if (!isCheckedInToday) _practiceNeedCheckIn = true;
     notifyListeners();
-    // 当天第一次练习 → 服务器打卡（userId=1）
-    try {
-      await markCheckInIfNeeded();
-    } catch (_) {}
-    // 练习记录推到服务器，供 UniApp 合并
-    try {
-      await saveToRemote();
-    } catch (_) {}
   }
 
-  Future<void> recordWrong(WordItem word) async {
+  /// 本地记错；回合结束再推错词本
+  void recordWrong(WordItem word) {
     final key = word.key;
     final now = DateTime.now().millisecondsSinceEpoch;
     final prev = wrongMap[key];
@@ -905,13 +974,12 @@ class WordStore extends ChangeNotifier {
       'at': now,
     };
     wrongHistory[day] = dayMap;
+    _wrongDirty = true;
     notifyListeners();
-    try {
-      await _pushWrongBook();
-    } catch (_) {}
   }
 
-  Future<void> recordCorrectOnWrong(String word) async {
+  /// 本地记对 / 连对清本；回合结束再推错词本
+  void recordCorrectOnWrong(String word) {
     final key = word.trim().toLowerCase();
     final prev = wrongMap[key];
     if (prev == null) return;
@@ -926,10 +994,8 @@ class WordStore extends ChangeNotifier {
         lastRightAt: now,
       );
     }
+    _wrongDirty = true;
     notifyListeners();
-    try {
-      await _pushWrongBook();
-    } catch (_) {}
   }
 
   /// UniApp / 服务端日统计里练习词表字段为 `words`（兼容旧 `practicedWords`）

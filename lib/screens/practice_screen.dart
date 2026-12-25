@@ -233,6 +233,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   void _exitToSetup() {
+    final wasQuiz = _phase == 'quiz';
     setState(() {
       _phase = 'setup';
       _list = [];
@@ -254,6 +255,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
           'zh2en': (ok: 0, bad: 0),
         });
     });
+    // 中途结束：后台落库，不挡回设置页
+    if (wasQuiz) {
+      unawaited(context.read<WordStore>().flushPracticeRoundPersist());
+    }
   }
 
   Widget _buildHero(WordStore store) {
@@ -1442,6 +1447,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
         _currentExample = null;
         _checkInPending = !store.isCheckedInToday;
       });
+      // 整轮词单本地暂存，答题只走内存，结束再入库
+      unawaited(store.cachePracticeRoundWords(
+        words,
+        mode: _typeMode,
+        wrongOnly: _wrongOnly,
+        hotOnly: _wrongOnly && _wrongHotOnly,
+      ));
       _focus.unfocus();
       _prepareCurrentQuestion();
     } finally {
@@ -1774,7 +1786,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     await _start(store);
   }
 
-  Future<void> _submit(BuildContext context) async {
+  void _submit(BuildContext context) {
     if (_revealed) return;
     final w = _current;
     if (w == null) return;
@@ -1802,21 +1814,22 @@ class _PracticeScreenState extends State<PracticeScreen> {
       _noteByType(ok, qType);
       if (!ok) _enqueueRetry(w, qType);
     });
-    await store.bumpPractice(w.word);
+    // 仅改本地；打卡 / 错词本 / 词库次数在回合结束统一入库
+    store.bumpPractice(w.word);
     if (ok) {
-      await store.recordCorrectOnWrong(w.word);
+      store.recordCorrectOnWrong(w.word);
     } else {
-      await store.recordWrong(w);
+      store.recordWrong(w);
     }
   }
 
-  Future<void> _selectChoice(BuildContext context, String opt) async {
+  void _selectChoice(BuildContext context, String opt) {
     if (_revealed || !practiceIsChoice(_currentQType)) return;
     setState(() => _selectedChoice = opt);
-    await _submit(context);
+    _submit(context);
   }
 
-  Future<void> _markUnknown(BuildContext context) async {
+  void _markUnknown(BuildContext context) {
     if (_revealed) return;
     final w = _current;
     if (w == null) return;
@@ -1831,8 +1844,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
       _noteByType(false, qType);
       _enqueueRetry(w, qType);
     });
-    await store.bumpPractice(w.word);
-    await store.recordWrong(w);
+    store.bumpPractice(w.word);
+    store.recordWrong(w);
   }
 
   Future<void> _blockCurrent(BuildContext context) async {
@@ -1895,7 +1908,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
       }
       setState(() => _phase = 'result');
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_maybeShowCheckInSuccess());
+        if (mounted) unawaited(_finishPracticeRound());
       });
       return;
     }
@@ -1915,6 +1928,17 @@ class _PracticeScreenState extends State<PracticeScreen> {
     if (practiceIsSpellLike(_currentQType)) {
       _prepareNextWordInput();
     }
+  }
+
+  /// 回合结束：统一入库后再弹打卡成功
+  Future<void> _finishPracticeRound() async {
+    if (!mounted) return;
+    final store = context.read<WordStore>();
+    try {
+      await store.flushPracticeRoundPersist();
+    } catch (_) {}
+    if (!mounted) return;
+    await _maybeShowCheckInSuccess();
   }
 
   Future<void> _maybeShowCheckInSuccess() async {
